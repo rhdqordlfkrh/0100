@@ -1,0 +1,2269 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>내 장사왕: 이커머스 매출 분석기</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f8f9fa;
+            color: #212529;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .tab-button {
+            padding: 0.75rem 1rem;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .tab-button.active {
+            border-bottom: 2px solid #4263eb;
+            color: #4263eb;
+            font-weight: 600;
+        }
+        .btn-primary {
+            background-color: #4263eb;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            background-color: #3b5bdb;
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .platform-card {
+            border: 1px solid #e9ecef;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+        .platform-card:hover {
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .platform-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .naver {
+            background-color: #03c75a;
+        }
+        .coupang {
+            background-color: #f45452;
+        }
+        .imweb {
+            background-color: #f59f00;
+        }
+        .cafe24 {
+            background-color: #0ca678;
+        }
+        .stat-card {
+            background-color: white;
+            border-radius: 0.5rem;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.875rem;
+        }
+        .profit-positive {
+            color: #2b8a3e;
+        }
+        .profit-negative {
+            color: #e03131;
+        }
+        .product-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .product-table th {
+            background-color: #f8f9fa;
+            padding: 0.75rem;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .product-table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .product-table tr:hover {
+            background-color: #f8f9fa;
+        }
+        .platform-tag {
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: white;
+            display: inline-block;
+        }
+        .naver-tag {
+            background-color: #03c75a;
+        }
+        .coupang-tag {
+            background-color: #f45452;
+        }
+        .imweb-tag {
+            background-color: #f59f00;
+        }
+        .cafe24-tag {
+            background-color: #0ca678;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            overflow: auto;
+        }
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            width: 80%;
+            max-width: 600px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 1.5rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .close:hover {
+            color: black;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        .form-control {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ced4da;
+            border-radius: 0.25rem;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        .period-button {
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            background-color: #e9ecef;
+            margin-right: 0.5rem;
+        }
+        .period-button.active {
+            background-color: #4263eb;
+            color: white;
+        }
+        .view-button {
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            background-color: #e9ecef;
+            margin-right: 0.5rem;
+        }
+        .view-button.active {
+            background-color: #4263eb;
+            color: white;
+        }
+        
+        /* 설정 페이지 스타일 */
+        .settings-section {
+            margin-bottom: 2rem;
+        }
+        .settings-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .settings-card {
+            background-color: white;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid #e9ecef;
+        }
+        
+        @media print {
+            body {
+                width: 100%;
+                margin: 0;
+                padding: 0;
+                font-size: 12pt;
+            }
+            .tab-content {
+                display: block;
+                margin-bottom: 2cm;
+            }
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <header class="mb-8 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold text-indigo-600">내 장사왕</h1>
+                <p class="text-sm text-gray-600">간편 이커머스 매출/순이익 계산기</p>
+            </div>
+        </header>
+
+        <div class="tabs flex border-b mb-6 no-print">
+            <button class="tab-button active" data-tab="dashboard">
+                <i class="fas fa-chart-line mr-2"></i>대시보드
+            </button>
+            <button class="tab-button" data-tab="upload">
+                <i class="fas fa-file-upload mr-2"></i>파일 업로드
+            </button>
+            <button class="tab-button" data-tab="products">
+                <i class="fas fa-box-open mr-2"></i>상품별 순이익
+            </button>
+            <button class="tab-button" data-tab="settings">
+                <i class="fas fa-cog mr-2"></i>설정
+            </button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="stat-card">
+                    <p class="stat-label">총 매출</p>
+                    <p class="stat-value" id="total-sales">0원</p>
+                    <p class="stat-label">최근 30일 기준</p>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">순이익</p>
+                    <p class="stat-value profit-positive" id="total-profit">0원</p>
+                    <p class="stat-label">최근 30일 기준</p>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">평균 마진율</p>
+                    <p class="stat-value profit-positive" id="avg-margin">0.00%</p>
+                    <p class="stat-label">최근 30일 기준</p>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <div>
+                        <div class="flex space-x-2">
+                            <button class="period-button active" data-period="monthly">월별</button>
+                            <button class="period-button" data-period="weekly">주별</button>
+                            <button class="period-button" data-period="daily">일별</button>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex space-x-2">
+                            <button class="view-button active" data-view="sales">매출</button>
+                            <button class="view-button" data-view="profit">순이익</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="card">
+                    <h3 class="text-lg font-semibold mb-4">판매 채널별 매출</h3>
+                    <div style="height: 250px;">
+                        <canvas id="channelChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 class="text-lg font-semibold mb-4">상품별 매출 순위</h3>
+                    <div class="overflow-y-auto" style="max-height: 250px;">
+                        <div id="product-ranking">
+                            <!-- Product ranking will be inserted here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- File Upload Tab -->
+        <div id="upload" class="tab-content">
+            <div class="card mb-6">
+                <h2 class="text-xl font-semibold mb-4">판매 데이터 업로드</h2>
+                <p class="text-gray-600 mb-4">각 쇼핑몰에서 다운로드한 파일을 업로드하세요.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="platform-card">
+                        <div class="flex items-start">
+                            <div class="platform-icon naver mr-4">
+                                <i class="fas fa-shopping-bag"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="text-lg font-semibold mb-2">네이버 스마트스토어</h3>
+                                <p class="text-sm text-gray-600 mb-2">전체주문배송현황_YYYYMMDD.xlsx 형식 파일</p>
+                                <div class="flex items-center">
+                                    <input type="file" id="naver-file" class="hidden" accept=".xlsx, .xls" />
+                                    <button onclick="document.getElementById('naver-file').click()" class="btn-primary">
+                                        <i class="fas fa-file-upload mr-2"></i>파일 선택
+                                    </button>
+                                    <span id="naver-filename" class="ml-2 text-sm text-gray-600">선택된 파일 없음</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="platform-card">
+                        <div class="flex items-start">
+                            <div class="platform-icon coupang mr-4">
+                                <i class="fas fa-box"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="text-lg font-semibold mb-2">쿠팡</h3>
+                                <p class="text-sm text-gray-600 mb-2">DeliveryList(YYYY-MM-DD).xlsx 형식 파일</p>
+                                <div class="flex items-center">
+                                    <input type="file" id="coupang-file" class="hidden" accept=".xlsx, .xls" />
+                                    <button onclick="document.getElementById('coupang-file').click()" class="btn-primary">
+                                        <i class="fas fa-file-upload mr-2"></i>파일 선택
+                                    </button>
+                                    <span id="coupang-filename" class="ml-2 text-sm text-gray-600">선택된 파일 없음</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="platform-card">
+                        <div class="flex items-start">
+                            <div class="platform-icon imweb mr-4">
+                                <i class="fas fa-store"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="text-lg font-semibold mb-2">아임웹</h3>
+                                <p class="text-sm text-gray-600 mb-2">기본_양식_YYYYMMDD.xlsx 형식 파일</p>
+                                <div class="flex items-center">
+                                    <input type="file" id="imweb-file" class="hidden" accept=".xlsx, .xls" />
+                                    <button onclick="document.getElementById('imweb-file').click()" class="btn-primary">
+                                        <i class="fas fa-file-upload mr-2"></i>파일 선택
+                                    </button>
+                                    <span id="imweb-filename" class="ml-2 text-sm text-gray-600">선택된 파일 없음</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="platform-card">
+                        <div class="flex items-start">
+                            <div class="platform-icon cafe24 mr-4">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="text-lg font-semibold mb-2">카페24</h3>
+                                <p class="text-sm text-gray-600 mb-2">XXXXX_YYYYMMDD.*.csv 형식 파일</p>
+                                <div class="flex items-center">
+                                    <input type="file" id="cafe24-file" class="hidden" accept=".csv" />
+                                    <button onclick="document.getElementById('cafe24-file').click()" class="btn-primary">
+                                        <i class="fas fa-file-upload mr-2"></i>파일 선택
+                                    </button>
+                                    <span id="cafe24-filename" class="ml-2 text-sm text-gray-600">선택된 파일 없음</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="text-xl font-semibold mb-4">업로드된 파일</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full table-auto">
+                        <thead>
+                            <tr class="bg-gray-100">
+                                <th class="px-4 py-2 text-left">플랫폼</th>
+                                <th class="px-4 py-2 text-left">파일명</th>
+                                <th class="px-4 py-2 text-left">업로드 시간</th>
+                                <th class="px-4 py-2 text-center">항목 수</th>
+                                <th class="px-4 py-2 text-center">작업</th>
+                            </tr>
+                        </thead>
+                        <tbody id="uploaded-files">
+                            <!-- Uploaded files will be listed here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Tab -->
+        <div id="products" class="tab-content">
+            <div class="card">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold">상품별 순이익 분석</h2>
+                    <div class="flex">
+                        <div class="relative mr-4">
+                            <input type="text" id="product-search" placeholder="상품명 또는 상품코드 검색" class="px-4 py-2 border rounded-lg">
+                            <i class="fas fa-search absolute right-3 top-3 text-gray-400"></i>
+                        </div>
+                        <div class="relative">
+                            <select id="product-filter" class="px-4 py-2 border rounded-lg appearance-none pr-8">
+                                <option value="all">모든 채널</option>
+                                <option value="naver">네이버</option>
+                                <option value="coupang">쿠팡</option>
+                                <option value="imweb">아임웹</option>
+                                <option value="cafe24">카페24</option>
+                            </select>
+                            <i class="fas fa-chevron-down absolute right-3 top-3 text-gray-400 pointer-events-none"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="product-table">
+                        <thead>
+                            <tr>
+                                <th width="5%">채널</th>
+                                <th width="35%">상품명 (옵션)</th>
+                                <th width="8%">판매수량</th>
+                                <th width="12%">판매가</th>
+                                <th width="12%">매입원가</th>
+                                <th width="12%">순이익</th>
+                                <th width="10%">마진율</th>
+                                <th width="6%">작업</th>
+                            </tr>
+                        </thead>
+                        <tbody id="product-list">
+                            <!-- Product list will be inserted here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 설정 탭 -->
+        <div id="settings" class="tab-content">
+            <div class="card mb-6">
+                <h2 class="text-xl font-semibold mb-4">기본 설정</h2>
+                
+                <div class="settings-section">
+                    <h3 class="settings-title">일반 설정</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="settings-card">
+                            <div class="form-group">
+                                <label class="form-label">기본 통화</label>
+                                <select id="currency-setting" class="form-control">
+                                    <option value="KRW" selected>대한민국 원 (₩)</option>
+                                    <option value="USD">미국 달러 ($)</option>
+                                    <option value="JPY">일본 엔 (¥)</option>
+                                </select>
+                            </div>
+                            <p class="text-sm text-gray-500 mt-2">모든 금액 표시에 사용될 통화를 선택합니다.</p>
+                        </div>
+                        
+                        <div class="settings-card">
+                            <div class="form-group">
+                                <label class="form-label">날짜 형식</label>
+                                <select id="date-format-setting" class="form-control">
+                                    <option value="YYYY-MM-DD" selected>YYYY-MM-DD</option>
+                                    <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                                    <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                                </select>
+                            </div>
+                            <p class="text-sm text-gray-500 mt-2">애플리케이션에서 날짜가 표시되는 형식을 선택합니다.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="settings-section">
+                    <h3 class="settings-title">데이터 관리</h3>
+                    <div class="settings-card">
+                        <p class="mb-4">데이터 백업 및 초기화 옵션</p>
+                        <div class="flex space-x-4">
+                            <button id="backup-data-btn" class="btn-primary">
+                                <i class="fas fa-download mr-2"></i>데이터 백업
+                            </button>
+                            <button id="export-csv-btn" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-md">
+                                <i class="fas fa-file-csv mr-2"></i>CSV로 내보내기
+                            </button>
+                            <button id="restore-data-btn" class="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-md">
+                                <i class="fas fa-upload mr-2"></i>데이터 복원
+                            </button>
+                            <button id="clear-data-btn" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md">
+                                <i class="fas fa-trash-alt mr-2"></i>모든 데이터 초기화
+                            </button>
+                        </div>
+                        <p class="text-sm text-gray-500 mt-3">
+                            <i class="fas fa-info-circle mr-1"></i>데이터 백업은 JSON 파일로 저장되며, 필요할 때 복원할 수 있습니다. 초기화는 모든 데이터를 삭제합니다.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="settings-section">
+                    <h3 class="settings-title">판매 채널 설정</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="settings-card">
+                            <h4 class="font-semibold mb-2">네이버 스마트스토어</h4>
+                            <div class="form-group">
+                                <label class="form-label">기본 수수료 (%)</label>
+                                <input type="number" id="naver-fee" class="form-control" value="3.74" min="0" max="100" step="0.01">
+                            </div>
+                        </div>
+                        
+                        <div class="settings-card">
+                            <h4 class="font-semibold mb-2">쿠팡</h4>
+                            <div class="form-group">
+                                <label class="form-label">기본 수수료 (%)</label>
+                                <input type="number" id="coupang-fee" class="form-control" value="10.0" min="0" max="100" step="0.01">
+                            </div>
+                        </div>
+                        
+                        <div class="settings-card">
+                            <h4 class="font-semibold mb-2">아임웹</h4>
+                            <div class="form-group">
+                                <label class="form-label">기본 수수료 (%)</label>
+                                <input type="number" id="imweb-fee" class="form-control" value="2.5" min="0" max="100" step="0.01">
+                            </div>
+                        </div>
+                        
+                        <div class="settings-card">
+                            <h4 class="font-semibold mb-2">카페24</h4>
+                            <div class="form-group">
+                                <label class="form-label">기본 수수료 (%)</label>
+                                <input type="number" id="cafe24-fee" class="form-control" value="2.5" min="0" max="100" step="0.01">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-6 flex justify-end">
+                    <button id="save-settings-btn" class="btn-primary">
+                        <i class="fas fa-save mr-2"></i>설정 저장
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="text-xl font-semibold mb-4">정보</h2>
+                <div class="settings-card">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-semibold">내 장사왕: 이커머스 매출 분석기</h3>
+                            <p class="text-sm text-gray-600">버전 1.0.0</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm text-gray-600">© 2025 내 장사왕</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 mb-4">
+                        이 애플리케이션은 개인용으로 제작되었으며, 이커머스 판매자의 매출 및 순이익 분석을 도와줍니다.
+                        모든 데이터는 사용자의 로컬 기기에만 저장되며, 인터넷 연결이 없어도 작동합니다.
+                    </p>
+                    <div class="bg-gray-100 p-4 rounded-md">
+                        <h4 class="font-semibold mb-2">지원 플랫폼</h4>
+                        <ul class="list-disc list-inside text-sm space-y-1">
+                            <li>네이버 스마트스토어 - 전체주문배송현황 엑셀 파일</li>
+                            <li>쿠팡 - DeliveryList 엑셀 파일</li>
+                            <li>아임웹 - 기본 양식 엑셀 파일</li>
+                            <li>카페24 - 주문 내역 CSV 파일</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Product Modal -->
+        <div id="edit-modal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2 class="text-xl font-semibold mb-4">상품 정보 수정</h2>
+                <form id="edit-product-form">
+                    <input type="hidden" id="edit-product-id">
+                    
+                    <div class="form-group">
+                        <label class="form-label">상품명</label>
+                        <input type="text" id="edit-product-name" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">옵션명</label>
+                        <input type="text" id="edit-product-option" class="form-control">
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="form-group">
+                            <label class="form-label">판매수량</label>
+                            <input type="number" id="edit-product-quantity" class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">판매가</label>
+                            <input type="number" id="edit-product-price" class="form-control">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">매입원가</label>
+                        <input type="number" id="edit-product-cost" class="form-control">
+                    </div>
+                    
+                    <div class="flex justify-end mt-6">
+                        <button type="button" class="btn-primary mr-2" id="save-product">저장</button>
+                        <button type="button" class="px-4 py-2 bg-gray-300 rounded-md" id="cancel-edit">취소</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Group Edit Modal -->
+        <div id="group-edit-modal" class="modal">
+            <div class="modal-content" style="max-width:700px;">
+                <span class="close" id="close-group-edit-modal">&times;</span>
+                <h2 class="text-xl font-semibold mb-4">상품 상세/수정</h2>
+                <div id="group-edit-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script>
+        // Global variables
+        let products = [];
+        let salesData = {
+            monthly: [],
+            weekly: [],
+            daily: []
+        };
+        let channelData = {
+            naver: 0,
+            coupang: 0,
+            imweb: 0,
+            cafe24: 0
+        };
+        let uploadedFiles = [];
+
+        // Initialize charts
+        let salesChart;
+        let channelChart;
+
+        // Initialize app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set up tab switching
+            setupTabs();
+            
+            // Initialize file upload listeners
+            setupFileUploads();
+            
+            // Initialize charts
+            initCharts();
+            
+            // Modal event listeners
+            setupModalEvents();
+            
+            // Setup settings events
+            setupSettingsEvents();
+            
+            // Load saved data
+            loadSavedData();
+            
+            // Update all views
+            updateViews();
+        });
+
+        // Load saved data from localStorage
+        function loadSavedData() {
+            // Load products
+            const savedProducts = localStorage.getItem('sellerKingProducts');
+            if (savedProducts) {
+                try {
+                    products = JSON.parse(savedProducts);
+                } catch (error) {
+                    console.error('Error loading saved products:', error);
+                    products = [];
+                }
+            }
+
+            // Load uploaded files
+            const savedFiles = localStorage.getItem('sellerKingUploadedFiles');
+            if (savedFiles) {
+                try {
+                    uploadedFiles = JSON.parse(savedFiles);
+                } catch (error) {
+                    console.error('Error loading saved files:', error);
+                    uploadedFiles = [];
+                }
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('sellerKingProducts', JSON.stringify(products));
+            localStorage.setItem('sellerKingUploadedFiles', JSON.stringify(uploadedFiles));
+        }
+
+        // Tab switching functionality
+        function setupTabs() {
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Remove active class from all buttons and tabs
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    
+                    // Add active class to current button and tab
+                    this.classList.add('active');
+                    document.getElementById(tabId).classList.add('active');
+                    
+                    // Refresh charts if dashboard tab is activated
+                    if (tabId === 'dashboard' && salesChart && channelChart) {
+                        salesChart.update();
+                        channelChart.update();
+                    }
+                });
+            });
+        }
+
+        // File upload handlers
+        function setupFileUploads() {
+            // Naver file upload
+            document.getElementById('naver-file').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    document.getElementById('naver-filename').textContent = file.name;
+                    processNaverFile(file);
+                }
+            });
+            
+            // Coupang file upload
+            document.getElementById('coupang-file').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    document.getElementById('coupang-filename').textContent = file.name;
+                    processCoupangFile(file);
+                }
+            });
+            
+            // Imweb file upload
+            document.getElementById('imweb-file').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    document.getElementById('imweb-filename').textContent = file.name;
+                    processImwebFile(file);
+                }
+            });
+            
+            // Cafe24 file upload
+            document.getElementById('cafe24-file').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    document.getElementById('cafe24-filename').textContent = file.name;
+                    processCafe24File(file);
+                }
+            });
+        }
+
+        // Process uploaded files
+        function processNaverFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+                    
+                    // Find header row and column indices
+                    const headerRowIndex = findHeaderRowIndex(jsonData, ['상품주문번호', '주문번호', '발송처리일']);
+                    if (headerRowIndex === -1) {
+                        alert('네이버 파일 형식이 올바르지 않습니다. 전체주문배송현황 파일인지 확인해주세요.');
+                        return;
+                    }
+                    
+                    const headers = jsonData[headerRowIndex];
+                    const productNameIndex = headers.indexOf('상품명');
+                    const optionInfoIndex = headers.indexOf('옵션정보');
+                    const quantityIndex = headers.indexOf('수량');
+                    const priceIndex = headers.indexOf('상품가격');
+                    const optionPriceIndex = headers.indexOf('옵션가격');
+                    const orderDateIndex = headers.indexOf('결제일'); // AC열만 사용
+                    
+                    // Process data rows
+                    const newProducts = [];
+                    for (let i = headerRowIndex + 1; i < jsonData.length; i++) {
+                        const row = jsonData[i];
+                        if (!row[productNameIndex]) continue; // Skip empty rows
+                        
+                        // Extract product information
+                        const productName = row[productNameIndex];
+                        const optionInfo = optionInfoIndex !== -1 ? row[optionInfoIndex] || '' : '';
+                        const quantity = parseInt(row[quantityIndex]) || 0;
+                        const productPrice = parseFloat(row[priceIndex]) || 0;
+                        const optionPrice = optionPriceIndex !== -1 ? parseFloat(row[optionPriceIndex]) || 0 : 0;
+                        const totalPrice = productPrice + optionPrice;
+                        
+                        // 주문일 처리
+                        const orderDateRaw = row[orderDateIndex] || new Date().toISOString();
+                        let orderDate = orderDateRaw;
+                        if (!isNaN(orderDateRaw) && orderDateRaw !== '') {
+                            orderDate = excelDateToString(orderDateRaw);
+                        } else if (typeof orderDateRaw === 'string' && orderDateRaw.length > 0) {
+                            const match = orderDateRaw.match(/(\d{4})[.\-\/](\d{2})[.\-\/](\d{2})/);
+                            if (match) {
+                                orderDate = `${match[1]}-${match[2]}-${match[3]}`;
+                            }
+                        }
+                        
+                        // Generate unique id
+                        const id = 'naver_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                        
+                        // Add to products array
+                        newProducts.push({
+                            id: id,
+                            platform: 'naver',
+                            productName: productName,
+                            optionInfo: optionInfo,
+                            quantity: quantity,
+                            price: totalPrice,
+                            cost: 0, // Default cost, to be set by user
+                            orderDate: orderDate
+                        });
+                    }
+                    
+                    // Add to products array and update uploadedFiles
+                    products = [...products, ...newProducts];
+                    
+                    // Add to uploaded files
+                    uploadedFiles.push({
+                        platform: 'naver',
+                        filename: file.name,
+                        uploadTime: new Date().toLocaleString(),
+                        count: newProducts.length
+                    });
+                    
+                    // Update all views
+                    updateViews();
+                    
+                    // Display success message
+                    alert(`네이버 파일이 성공적으로 처리되었습니다. ${newProducts.length}개의 상품이 추가되었습니다.`);
+                    
+                } catch (error) {
+                    console.error('Error processing Naver file:', error);
+                    alert('네이버 파일을 처리하는 중 오류가 발생했습니다.');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function processCoupangFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+
+                    // 첫 번째 행이 헤더라고 가정
+                    const headerRowIndex = 0;
+
+                    // 고정된 열 인덱스 사용 (0부터 시작)
+                    const productNameIndex = 10;  // K: 등록상품명
+                    const optionInfoIndex = 11;   // L: 등록옵션명
+                    const quantityIndex = 22;     // W: 구매수(수량)
+                    const priceIndex = 23;        // X: 옵션판매가(판매단가)
+                    const orderDateIndex = 9;     // J: 주문일
+
+                    const newProducts = [];
+                    const productMap = new Map();
+
+                    for (let i = headerRowIndex + 1; i < jsonData.length; i++) {
+                        const row = jsonData[i];
+                        if (!row || !row[productNameIndex]) continue;
+
+                        const productName = String(row[productNameIndex] || '').trim();
+                        const optionInfo = String(row[optionInfoIndex] || '').trim();
+                        const quantity = parseInt(row[quantityIndex]) || 0;
+                        const price = parseFloat(row[priceIndex]) || 0;
+                        const orderDate = row[orderDateIndex] ? row[orderDateIndex].split('T')[0] : new Date().toISOString().split('T')[0];
+
+                        if (!productName || quantity <= 0) continue;
+
+                        const productKey = `${productName}::${optionInfo}`;
+                        if (productMap.has(productKey)) {
+                            const existingProduct = productMap.get(productKey);
+                            existingProduct.quantity += quantity;
+                            existingProduct.totalPrice += price * quantity;
+                        } else {
+                            productMap.set(productKey, {
+                                productName: productName,
+                                optionInfo: optionInfo,
+                                quantity: quantity,
+                                totalPrice: price * quantity,
+                                orderDate: orderDate
+                            });
+                        }
+                    }
+
+                    productMap.forEach((product) => {
+                        const avgPrice = product.totalPrice / product.quantity;
+                        newProducts.push({
+                            id: 'coupang_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
+                            platform: 'coupang',
+                            productName: product.productName,
+                            optionInfo: product.optionInfo,
+                            quantity: product.quantity,
+                            price: avgPrice,
+                            cost: 0,
+                            orderDate: product.orderDate
+                        });
+                    });
+
+                    products = [...products, ...newProducts];
+                    uploadedFiles.push({
+                        platform: 'coupang',
+                        filename: file.name,
+                        uploadTime: new Date().toLocaleString(),
+                        count: newProducts.length
+                    });
+                    updateViews();
+                    alert(`쿠팡 파일이 성공적으로 처리되었습니다. ${newProducts.length}개의 상품이 추가되었습니다.`);
+                } catch (error) {
+                    console.error('Error processing Coupang file:', error);
+                    alert('쿠팡 파일을 처리하는 중 오류가 발생했습니다.');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function processImwebFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+                    
+                    // Find header row and column indices
+                    const headerRowIndex = findHeaderRowIndex(jsonData, ['판매채널', '주문번호', '상품명']);
+                    if (headerRowIndex === -1) {
+                        alert('아임웹 파일 형식이 올바르지 않습니다. 기본 양식 파일인지 확인해주세요.');
+                        return;
+                    }
+                    
+                    const headers = jsonData[headerRowIndex];
+                    const productNameIndex = headers.indexOf('상품명');
+                    const optionInfoIndex = headers.indexOf('옵션명');
+                    const quantityIndex = headers.indexOf('구매수량');
+                    const priceIndex = headers.indexOf('품목실결제가');
+                    const orderDateIndex = headers.indexOf('주문일');
+                    
+                    // Process data rows
+                    const newProducts = [];
+                    for (let i = headerRowIndex + 1; i < jsonData.length; i++) {
+                        const row = jsonData[i];
+                        if (!row[productNameIndex]) continue; // Skip empty rows
+                        
+                        // Extract product information
+                        const productName = row[productNameIndex];
+                        const optionInfo = optionInfoIndex !== -1 ? row[optionInfoIndex] || '' : '';
+                        const quantity = parseInt(row[quantityIndex]) || 0;
+                        const price = parseFloat(row[priceIndex]) || 0;
+                        const orderDate = row[orderDateIndex] ? row[orderDateIndex].split('T')[0] : new Date().toISOString().split('T')[0];
+                        
+                        // Generate unique id
+                        const id = 'imweb_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                        
+                        // Add to products array
+                        newProducts.push({
+                            id: id,
+                            platform: 'imweb',
+                            productName: productName,
+                            optionInfo: optionInfo,
+                            quantity: quantity,
+                            price: price,
+                            cost: 0, // Default cost, to be set by user
+                            orderDate: orderDate
+                        });
+                    }
+                    
+                    // Add to products array and update uploadedFiles
+                    products = [...products, ...newProducts];
+                    
+                    // Add to uploaded files
+                    uploadedFiles.push({
+                        platform: 'imweb',
+                        filename: file.name,
+                        uploadTime: new Date().toLocaleString(),
+                        count: newProducts.length
+                    });
+                    
+                    // Update all views
+                    updateViews();
+                    
+                    // Display success message
+                    alert(`아임웹 파일이 성공적으로 처리되었습니다. ${newProducts.length}개의 상품이 추가되었습니다.`);
+                    
+                } catch (error) {
+                    console.error('Error processing Imweb file:', error);
+                    alert('아임웹 파일을 처리하는 중 오류가 발생했습니다.');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function processCafe24File(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const content = e.target.result;
+                    const lines = content.split('\n');
+                    
+                    // Find headers in the first few lines
+                    let headerRowIndex = -1;
+                    let headers = [];
+                    
+                    for (let i = 0; i < Math.min(10, lines.length); i++) {
+                        const line = lines[i];
+                        if (line.includes('주문상품명') && line.includes('주문번호')) {
+                            headerRowIndex = i;
+                            headers = parseCSVLine(line);
+                            break;
+                        }
+                    }
+                    
+                    if (headerRowIndex === -1) {
+                        alert('카페24 파일 형식이 올바르지 않습니다.');
+                        return;
+                    }
+                    
+                    const productNameIndex = headers.indexOf('주문상품명');
+                    const productNameWithOptionIndex = headers.indexOf('주문상품명(옵션포함)');
+                    const quantityIndex = headers.indexOf('수량');
+                    const priceIndex = headers.indexOf('판매가');
+                    const orderDateIndex = headers.indexOf('발주일');
+                    
+                    // Process data rows
+                    const newProducts = [];
+                    for (let i = headerRowIndex + 1; i < lines.length; i++) {
+                        const line = lines[i].trim();
+                        if (!line) continue; // Skip empty lines
+                        
+                        const row = parseCSVLine(line);
+                        if (!row[productNameIndex]) continue; // Skip invalid rows
+                        
+                        // Extract product information
+                        const productName = row[productNameIndex];
+                        let optionInfo = '';
+                        
+                        // Extract option from product name with option
+                        if (productNameWithOptionIndex !== -1 && row[productNameWithOptionIndex]) {
+                            const fullName = row[productNameWithOptionIndex];
+                            const optionMatch = fullName.match(/\((.*?)\)/);
+                            if (optionMatch) {
+                                optionInfo = optionMatch[1];
+                            }
+                        }
+                        
+                        const quantity = parseInt(row[quantityIndex]) || 0;
+                        const price = parseFloat(row[priceIndex]) || 0;
+                        const orderDate = row[orderDateIndex] ? row[orderDateIndex].split('T')[0] : new Date().toISOString().split('T')[0];
+                        
+                        // Generate unique id
+                        const id = 'cafe24_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                        
+                        // Add to products array
+                        newProducts.push({
+                            id: id,
+                            platform: 'cafe24',
+                            productName: productName,
+                            optionInfo: optionInfo,
+                            quantity: quantity,
+                            price: price,
+                            cost: 0, // Default cost, to be set by user
+                            orderDate: orderDate
+                        });
+                    }
+                    
+                    // Add to products array and update uploadedFiles
+                    products = [...products, ...newProducts];
+                    
+                    // Add to uploaded files
+                    uploadedFiles.push({
+                        platform: 'cafe24',
+                        filename: file.name,
+                        uploadTime: new Date().toLocaleString(),
+                        count: newProducts.length
+                    });
+                    
+                    // Update all views
+                    updateViews();
+                    
+                    // Display success message
+                    alert(`카페24 파일이 성공적으로 처리되었습니다. ${newProducts.length}개의 상품이 추가되었습니다.`);
+                    
+                } catch (error) {
+                    console.error('Error processing Cafe24 file:', error);
+                    alert('카페24 파일을 처리하는 중 오류가 발생했습니다.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Helper functions
+        function findHeaderRowIndex(data, requiredHeaders) {
+            for (let i = 0; i < Math.min(20, data.length); i++) {
+                const row = data[i];
+                if (!row) continue;
+                
+                const found = requiredHeaders.some(header => row.includes(header));
+                if (found) {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        function parseCSVLine(line) {
+            // Simple CSV parser that respects quotes
+            const result = [];
+            let insideQuotes = false;
+            let currentValue = '';
+            
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                
+                if (char === '"') {
+                    insideQuotes = !insideQuotes;
+                } else if (char === ',' && !insideQuotes) {
+                    result.push(currentValue);
+                    currentValue = '';
+                } else {
+                    currentValue += char;
+                }
+            }
+            
+            // Add the last value
+            result.push(currentValue);
+            
+            return result;
+        }
+
+        // Initialize charts
+        function initCharts() {
+            // Sales Chart
+            const salesCtx = document.getElementById('salesChart').getContext('2d');
+            salesChart = new Chart(salesCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: '매출',
+                        data: [],
+                        backgroundColor: 'rgba(66, 99, 235, 0.2)',
+                        borderColor: 'rgba(66, 99, 235, 1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += formatCurrency(context.parsed.y);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return formatShortCurrency(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Channel Chart
+            const channelCtx = document.getElementById('channelChart').getContext('2d');
+            channelChart = new Chart(channelCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['네이버', '쿠팡', '아임웹', '카페24'],
+                    datasets: [{
+                        data: [0, 0, 0, 0],
+                        backgroundColor: [
+                            'rgba(3, 199, 90, 0.8)',
+                            'rgba(244, 84, 82, 0.8)',
+                            'rgba(245, 159, 0, 0.8)',
+                            'rgba(12, 166, 120, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(3, 199, 90, 1)',
+                            'rgba(244, 84, 82, 1)',
+                            'rgba(245, 159, 0, 1)',
+                            'rgba(12, 166, 120, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw;
+                                    const percentage = context.parsed;
+                                    return `${label}: ${formatCurrency(value)} (${percentage.toFixed(1)}%)`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+            
+            // Event listeners for period buttons
+            document.querySelectorAll('.period-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    document.querySelectorAll('.period-button').forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    updateSalesChart(this.getAttribute('data-period'));
+                });
+            });
+            
+            // Event listeners for view buttons
+            document.querySelectorAll('.view-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    document.querySelectorAll('.view-button').forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    updateSalesChart(
+                        document.querySelector('.period-button.active').getAttribute('data-period'),
+                        this.getAttribute('data-view')
+                    );
+                });
+            });
+        }
+
+        // Setup modal event listeners
+        function setupModalEvents() {
+            // Get modal elements
+            const modal = document.getElementById('edit-modal');
+            const closeBtn = modal.querySelector('.close');
+            const cancelBtn = document.getElementById('cancel-edit');
+            const saveBtn = document.getElementById('save-product');
+            
+            // Close modal when clicking the X or cancel button
+            closeBtn.addEventListener('click', closeModal);
+            cancelBtn.addEventListener('click', closeModal);
+            
+            // Close modal when clicking outside
+            window.addEventListener('click', function(event) {
+                if (event.target === modal) {
+                    closeModal();
+                }
+            });
+            
+            // Save button event
+            saveBtn.addEventListener('click', function() {
+                const id = document.getElementById('edit-product-id').value;
+                const productName = document.getElementById('edit-product-name').value;
+                const optionInfo = document.getElementById('edit-product-option').value;
+                const quantity = parseInt(document.getElementById('edit-product-quantity').value) || 0;
+                const price = parseFloat(document.getElementById('edit-product-price').value) || 0;
+                const cost = parseFloat(document.getElementById('edit-product-cost').value) || 0;
+                
+                // Find the product and update it
+                const index = products.findIndex(p => p.id === id);
+                if (index !== -1) {
+                    products[index].productName = productName;
+                    products[index].optionInfo = optionInfo;
+                    products[index].quantity = quantity;
+                    products[index].price = price;
+                    products[index].cost = cost;
+                    
+                    // Update views
+                    updateViews();
+                    
+                    // Close modal
+                    closeModal();
+                }
+            });
+        }
+
+        // Open edit modal with product data
+        function openEditModal(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            // Set form values
+            document.getElementById('edit-product-id').value = product.id;
+            document.getElementById('edit-product-name').value = product.productName;
+            document.getElementById('edit-product-option').value = product.optionInfo;
+            document.getElementById('edit-product-quantity').value = product.quantity;
+            document.getElementById('edit-product-price').value = product.price;
+            document.getElementById('edit-product-cost').value = product.cost;
+            
+            // Show modal
+            document.getElementById('edit-modal').style.display = 'block';
+        }
+
+        // Close edit modal
+        function closeModal() {
+            document.getElementById('edit-modal').style.display = 'none';
+        }
+
+        // Setup settings events
+        function setupSettingsEvents() {
+            // Settings save button
+            document.getElementById('save-settings-btn').addEventListener('click', function() {
+                // Get settings values
+                const settings = {
+                    currency: document.getElementById('currency-setting').value,
+                    dateFormat: document.getElementById('date-format-setting').value,
+                    platforms: {
+                        naver: {
+                            fee: parseFloat(document.getElementById('naver-fee').value) || 3.74
+                        },
+                        coupang: {
+                            fee: parseFloat(document.getElementById('coupang-fee').value) || 10.0
+                        },
+                        imweb: {
+                            fee: parseFloat(document.getElementById('imweb-fee').value) || 2.5
+                        },
+                        cafe24: {
+                            fee: parseFloat(document.getElementById('cafe24-fee').value) || 2.5
+                        }
+                    }
+                };
+                
+                // Save settings to localStorage
+                localStorage.setItem('sellerKingSettings', JSON.stringify(settings));
+                
+                alert('설정이 저장되었습니다.');
+            });
+            
+            // Backup data button
+            document.getElementById('backup-data-btn').addEventListener('click', function() {
+                // Create data object
+                const data = {
+                    products: products,
+                    uploadedFiles: uploadedFiles
+                };
+                
+                // Convert to JSON
+                const jsonData = JSON.stringify(data);
+                
+                // Create download link
+                const blob = new Blob([jsonData], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = '내장사왕_데이터백업_' + new Date().toISOString().split('T')[0] + '.json';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                alert('데이터가 백업되었습니다.');
+            });
+            
+            // Restore data button
+            document.getElementById('restore-data-btn').addEventListener('click', function() {
+                // Create file input
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.json';
+                
+                input.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        try {
+                            const data = JSON.parse(e.target.result);
+                            
+                            // Validate data
+                            if (data.products && Array.isArray(data.products) && 
+                                data.uploadedFiles && Array.isArray(data.uploadedFiles)) {
+                                
+                                // Restore data
+                                products = data.products;
+                                uploadedFiles = data.uploadedFiles;
+                                
+                                // Update views
+                                updateViews();
+                                
+                                alert('데이터가 복원되었습니다.');
+                            } else {
+                                alert('잘못된 백업 파일입니다.');
+                            }
+                        } catch (error) {
+                            console.error('Error restoring data:', error);
+                            alert('데이터 복원 중 오류가 발생했습니다.');
+                        }
+                    };
+                    reader.readAsText(file);
+                });
+                
+                input.click();
+            });
+            
+            // Clear data button
+            document.getElementById('clear-data-btn').addEventListener('click', function() {
+                if (confirm('모든 데이터를 초기화하시겠습니까? 이 작업은 되돌릴 수 없습니다.')) {
+                    products = [];
+                    uploadedFiles = [];
+                    updateViews();
+                    alert('모든 데이터가 초기화되었습니다.');
+                }
+            });
+            
+            // Load saved settings
+            loadSettings();
+
+            // CSV 내보내기 버튼 이벤트
+            document.getElementById('export-csv-btn').addEventListener('click', function() {
+                const csvHeader = [
+                    '플랫폼',
+                    '상품명',
+                    '옵션명',
+                    '판매수량',
+                    '판매가',
+                    '매입원가',
+                    '주문일'
+                ];
+                
+                // 날짜순으로 정렬
+                const sortedProducts = [...products].sort((a, b) => {
+                    return new Date(a.orderDate) - new Date(b.orderDate);
+                });
+                
+                const csvRows = [csvHeader.join(',')];
+                sortedProducts.forEach(product => {
+                    // 주문일을 YYYY-MM-DD 형식으로 변환
+                    const orderDate = product.orderDate.split('T')[0]; // 시간 부분 제거
+                    
+                    const row = [
+                        product.platform,
+                        `"${(product.productName || '').replace(/"/g, '""')}"`,
+                        `"${(product.optionInfo || '').replace(/"/g, '""')}"`,
+                        product.quantity,
+                        product.price,
+                        product.cost,
+                        orderDate
+                    ];
+                    csvRows.push(row.join(','));
+                });
+                
+                const csvContent = csvRows.join('\r\n');
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = '내장사왕_상품데이터_' + new Date().toISOString().split('T')[0] + '.csv';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                alert('CSV 파일로 내보내기가 완료되었습니다.');
+            });
+        }
+
+        // Load settings from localStorage
+        function loadSettings() {
+            const savedSettings = localStorage.getItem('sellerKingSettings');
+            if (savedSettings) {
+                try {
+                    const settings = JSON.parse(savedSettings);
+                    
+                    // Apply settings
+                    if (settings.currency) {
+                        document.getElementById('currency-setting').value = settings.currency;
+                    }
+                    
+                    if (settings.dateFormat) {
+                        document.getElementById('date-format-setting').value = settings.dateFormat;
+                    }
+                    
+                    if (settings.platforms) {
+                        if (settings.platforms.naver && settings.platforms.naver.fee) {
+                            document.getElementById('naver-fee').value = settings.platforms.naver.fee;
+                        }
+                        
+                        if (settings.platforms.coupang && settings.platforms.coupang.fee) {
+                            document.getElementById('coupang-fee').value = settings.platforms.coupang.fee;
+                        }
+                        
+                        if (settings.platforms.imweb && settings.platforms.imweb.fee) {
+                            document.getElementById('imweb-fee').value = settings.platforms.imweb.fee;
+                        }
+                        
+                        if (settings.platforms.cafe24 && settings.platforms.cafe24.fee) {
+                            document.getElementById('cafe24-fee').value = settings.platforms.cafe24.fee;
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error loading settings:', error);
+                }
+            }
+        }
+
+        // Update all views with current data
+        function updateViews() {
+            renderProductList();
+            renderUploadedFiles();
+            updateDashboardStats();
+            updateSalesData();
+            updateChannelData();
+            updateSalesChart('monthly'); // Default to monthly view
+            updateChannelChart();
+            updateProductRanking();
+            
+            // Save data after updating views
+            saveData();
+        }
+
+        // Render the product list in the products tab
+        let editingGroupKey = null;
+        function renderProductList() {
+            const productList = document.getElementById('product-list');
+            const filterValue = document.getElementById('product-filter').value;
+            const searchValue = document.getElementById('product-search').value.toLowerCase();
+
+            // 1. 필터링
+            let filteredProducts = products;
+            if (filterValue !== 'all') {
+                filteredProducts = filteredProducts.filter(p => p.platform === filterValue);
+            }
+            if (searchValue) {
+                filteredProducts = filteredProducts.filter(p =>
+                    p.productName.toLowerCase().includes(searchValue) ||
+                    p.optionInfo.toLowerCase().includes(searchValue)
+                );
+            }
+
+            // 2. 상품명+옵션명으로 그룹핑
+            const grouped = {};
+            filteredProducts.forEach(product => {
+                const key = `${product.productName}::${product.optionInfo}`;
+                if (!grouped[key]) {
+                    grouped[key] = {
+                        ...product,
+                        quantity: 0,
+                        totalSales: 0,
+                        totalCost: 0,
+                        groupItems: [],
+                        groupKey: key
+                    };
+                }
+                grouped[key].quantity += product.quantity;
+                grouped[key].totalSales += product.price * product.quantity;
+                grouped[key].totalCost += product.cost * product.quantity;
+                grouped[key].groupItems.push(product);
+            });
+
+            // 3. 그룹핑된 데이터로 테이블 생성
+            const groupedList = Object.values(grouped);
+            groupedList.sort((a, b) => (b.totalSales - b.totalCost) - (a.totalSales - a.totalCost)); // 순이익 내림차순
+
+            let html = '';
+            groupedList.forEach(product => {
+                const profit = product.totalSales - product.totalCost;
+                const margin = product.totalSales > 0 ? (profit / product.totalSales) * 100 : 0;
+                const marginClass = margin >= 0 ? 'profit-positive' : 'profit-negative';
+                const avgPrice = product.quantity > 0 ? product.totalSales / product.quantity : 0;
+                const avgCost = product.quantity > 0 ? product.totalCost / product.quantity : 0;
+                const key = product.groupKey;
+
+                if (editingGroupKey === key) {
+                    // 인라인 수정 모드
+                    html += `
+                    <tr>
+                        <td>${platformTagHtml(product.platform)}</td>
+                        <td>
+                            <input type="text" id="edit-group-name" value="${escapeHtml(product.productName)}" class="form-control" style="width:90%" />
+                            <input type="text" id="edit-group-option" value="${escapeHtml(product.optionInfo)}" class="form-control mt-1" style="width:90%" />
+                        </td>
+                        <td>${product.quantity}개</td>
+                        <td><input type="number" id="edit-group-price" value="${avgPrice}" class="form-control" style="width:90%" /></td>
+                        <td><input type="number" id="edit-group-cost" value="${avgCost}" class="form-control" style="width:90%" /></td>
+                        <td class="${marginClass}">${formatCurrency(profit)}원</td>
+                        <td class="${marginClass}">${margin.toFixed(2)}%</td>
+                        <td>
+                            <button onclick="saveGroupEdit('${key}')" class="text-green-600 hover:text-green-900 mr-2"><i class="fas fa-check"></i></button>
+                            <button onclick="cancelGroupEdit()" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times"></i></button>
+                        </td>
+                    </tr>
+                    `;
+                } else {
+                    html += `
+                    <tr>
+                        <td>${platformTagHtml(product.platform)}</td>
+                        <td>
+                            <div class="font-medium">${escapeHtml(product.productName)}</div>
+                            <div class="text-sm text-gray-500">${escapeHtml(product.optionInfo)}</div>
+                        </td>
+                        <td>${product.quantity}개</td>
+                        <td>${formatCurrency(avgPrice)}원</td>
+                        <td>${formatCurrency(avgCost)}원</td>
+                        <td class="${marginClass}">${formatCurrency(profit)}원</td>
+                        <td class="${marginClass}">${margin.toFixed(2)}%</td>
+                        <td>
+                            <button onclick="startGroupEdit('${key}')" class="text-indigo-600 hover:text-indigo-900">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    `;
+                }
+            });
+
+            if (groupedList.length === 0) {
+                html = `
+                <tr>
+                    <td colspan="8" class="text-center py-4 text-gray-500">
+                        상품 정보가 없습니다. 파일을 업로드하거나 검색 조건을 변경해보세요.
+                    </td>
+                </tr>
+                `;
+            }
+
+            productList.innerHTML = html;
+        }
+
+        function startGroupEdit(key) {
+            editingGroupKey = key;
+            renderProductList();
+        }
+        function cancelGroupEdit() {
+            editingGroupKey = null;
+            renderProductList();
+        }
+        function saveGroupEdit(key) {
+            const name = document.getElementById('edit-group-name').value;
+            const option = document.getElementById('edit-group-option').value;
+            const price = parseFloat(document.getElementById('edit-group-price').value) || 0;
+            const cost = parseFloat(document.getElementById('edit-group-cost').value) || 0;
+            // 그룹 내 모든 원본 데이터에 일괄 반영
+            products.forEach(p => {
+                if (`${p.productName}::${p.optionInfo}` === key) {
+                    p.productName = name;
+                    p.optionInfo = option;
+                    p.price = price;
+                    p.cost = cost;
+                }
+            });
+            editingGroupKey = null;
+            updateViews();
+        }
+        function platformTagHtml(platform) {
+            switch (platform) {
+                case 'naver': return '<span class="platform-tag naver-tag">네이버</span>';
+                case 'coupang': return '<span class="platform-tag coupang-tag">쿠팡</span>';
+                case 'imweb': return '<span class="platform-tag imweb-tag">아임웹</span>';
+                case 'cafe24': return '<span class="platform-tag cafe24-tag">카페24</span>';
+                default: return '';
+            }
+        }
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        // Render uploaded files in the upload tab
+        function renderUploadedFiles() {
+            const uploadedFilesTable = document.getElementById('uploaded-files');
+            
+            let html = '';
+            
+            uploadedFiles.forEach((file, index) => {
+                let platformClass = '';
+                let platformText = '';
+                
+                switch (file.platform) {
+                    case 'naver':
+                        platformClass = 'naver-tag';
+                        platformText = '네이버';
+                        break;
+                    case 'coupang':
+                        platformClass = 'coupang-tag';
+                        platformText = '쿠팡';
+                        break;
+                    case 'imweb':
+                        platformClass = 'imweb-tag';
+                        platformText = '아임웹';
+                        break;
+                    case 'cafe24':
+                        platformClass = 'cafe24-tag';
+                        platformText = '카페24';
+                        break;
+                }
+                
+                html += `
+                <tr>
+                    <td class="px-4 py-2">
+                        <span class="platform-tag ${platformClass}">${platformText}</span>
+                    </td>
+                    <td class="px-4 py-2">${file.filename}</td>
+                    <td class="px-4 py-2">${file.uploadTime}</td>
+                    <td class="px-4 py-2 text-center">${file.count}개</td>
+                    <td class="px-4 py-2 text-center">
+                        <button onclick="removeFile(${index})" class="text-red-600 hover:text-red-900">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </td>
+                </tr>
+                `;
+            });
+            
+            // If no files uploaded
+            if (uploadedFiles.length === 0) {
+                html = `
+                <tr>
+                    <td colspan="5" class="text-center py-4 text-gray-500">
+                        업로드된 파일이 없습니다. 각 플랫폼의 파일을 업로드해보세요.
+                    </td>
+                </tr>
+                `;
+            }
+            
+            uploadedFilesTable.innerHTML = html;
+        }
+
+        // Remove a file and its products
+        function removeFile(index) {
+            if (index < 0 || index >= uploadedFiles.length) return;
+            
+            const file = uploadedFiles[index];
+            
+            // Filter out products from this file
+            products = products.filter(p => p.platform !== file.platform);
+            
+            // Remove the file from uploadedFiles
+            uploadedFiles.splice(index, 1);
+            
+            // Update views
+            updateViews();
+        }
+
+        // Update dashboard stats
+        function updateDashboardStats() {
+            // Get platform fees from settings
+            const settings = JSON.parse(localStorage.getItem('sellerKingSettings') || '{}');
+            const platformFees = settings.platforms || {
+                naver: { fee: 3.74 },
+                coupang: { fee: 10.0 },
+                imweb: { fee: 2.5 },
+                cafe24: { fee: 2.5 }
+            };
+
+            // Calculate total sales, profit, and average margin
+            let totalSales = 0;
+            let totalProfit = 0;
+            let totalItems = 0;
+            
+            products.forEach(product => {
+                const productSales = product.price * product.quantity;
+                const productCost = product.cost * product.quantity;
+                
+                // Calculate platform fee
+                const platformFee = platformFees[product.platform]?.fee || 0;
+                const feeAmount = (productSales * platformFee) / 100;
+                
+                // Calculate profit including platform fee
+                const productProfit = productSales - productCost - feeAmount;
+                
+                totalSales += productSales;
+                totalProfit += productProfit;
+                totalItems += product.quantity;
+            });
+            
+            const avgMargin = totalSales > 0 ? (totalProfit / totalSales) * 100 : 0;
+            
+            // Update stats in dashboard
+            document.getElementById('total-sales').textContent = formatCurrency(totalSales) + '원';
+            document.getElementById('total-profit').textContent = formatCurrency(totalProfit) + '원';
+            document.getElementById('avg-margin').textContent = avgMargin.toFixed(2) + '%';
+            
+            // Set color based on profit
+            document.getElementById('total-profit').className = totalProfit >= 0 ? 'stat-value profit-positive' : 'stat-value profit-negative';
+            document.getElementById('avg-margin').className = avgMargin >= 0 ? 'stat-value profit-positive' : 'stat-value profit-negative';
+        }
+
+        // Update sales data for charts
+        function updateSalesData() {
+            // Get platform fees from settings
+            const settings = JSON.parse(localStorage.getItem('sellerKingSettings') || '{}');
+            const platformFees = settings.platforms || {
+                naver: { fee: 3.74 },
+                coupang: { fee: 10.0 },
+                imweb: { fee: 2.5 },
+                cafe24: { fee: 2.5 }
+            };
+
+            // Group products by date and calculate sales/profit
+            const salesByDate = {};
+            
+            products.forEach(product => {
+                const date = new Date(product.orderDate);
+                const dateStr = date.toISOString().split('T')[0]; // YYYY-MM-DD
+                const monthStr = dateStr.substring(0, 7); // YYYY-MM
+                const weekNum = getWeekNumber(date);
+                const weekStr = `${date.getFullYear()}-W${weekNum}`;
+                
+                const sales = product.price * product.quantity;
+                const cost = product.cost * product.quantity;
+                
+                // Calculate platform fee
+                const platformFee = platformFees[product.platform]?.fee || 0;
+                const feeAmount = (sales * platformFee) / 100;
+                
+                // Calculate profit including platform fee
+                const profit = sales - cost - feeAmount;
+                
+                // Add to daily data
+                if (!salesByDate[dateStr]) {
+                    salesByDate[dateStr] = { sales: 0, profit: 0 };
+                }
+                salesByDate[dateStr].sales += sales;
+                salesByDate[dateStr].profit += profit;
+                
+                // Add to weekly data
+                if (!salesByDate[weekStr]) {
+                    salesByDate[weekStr] = { sales: 0, profit: 0 };
+                }
+                salesByDate[weekStr].sales += sales;
+                salesByDate[weekStr].profit += profit;
+                
+                // Add to monthly data
+                if (!salesByDate[monthStr]) {
+                    salesByDate[monthStr] = { sales: 0, profit: 0 };
+                }
+                salesByDate[monthStr].sales += sales;
+                salesByDate[monthStr].profit += profit;
+            });
+            
+            // Convert to arrays for charts
+            const dailyData = [];
+            const weeklyData = [];
+            const monthlyData = [];
+            
+            // Get all dates in the last 30 days
+            const today = new Date();
+            for (let i = 30; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                
+                dailyData.push({
+                    date: dateStr,
+                    sales: salesByDate[dateStr] ? salesByDate[dateStr].sales : 0,
+                    profit: salesByDate[dateStr] ? salesByDate[dateStr].profit : 0
+                });
+            }
+            
+            // Get all weeks in the last 12 weeks
+            const weeksMap = {};
+            for (let i = 12; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(date.getDate() - (i * 7));
+                
+                // 주의 시작일(월요일)과 끝일(일요일) 계산
+                const weekStart = new Date(date);
+                const day = date.getDay() || 7; // 일요일이면 7, 아니면 1-6
+                weekStart.setDate(date.getDate() - (day - 1)); // 월요일로 설정
+                
+                const weekEnd = new Date(weekStart);
+                weekEnd.setDate(weekStart.getDate() + 6); // 일요일
+                
+                const weekNum = getWeekNumber(date);
+                const weekStr = `${date.getFullYear()}-W${weekNum}`;
+                const displayStr = `${weekStart.getMonth() + 1}/${weekStart.getDate()} ~ ${weekEnd.getMonth() + 1}/${weekEnd.getDate()}`;
+                
+                weeksMap[weekStr] = displayStr;
+                weeklyData.push({
+                    date: weekStr,
+                    display: displayStr,
+                    sales: salesByDate[weekStr] ? salesByDate[weekStr].sales : 0,
+                    profit: salesByDate[weekStr] ? salesByDate[weekStr].profit : 0
+                });
+            }
+            
+            // Get all months in the last 12 months
+            for (let i = 12; i >= 0; i--) {
+                const date = new Date(today);
+                date.setMonth(date.getMonth() - i);
+                const monthStr = date.toISOString().substring(0, 7);
+                const displayStr = `${date.getFullYear()}/${date.getMonth() + 1}`;
+                
+                monthlyData.push({
+                    date: monthStr,
+                    display: displayStr,
+                    sales: salesByDate[monthStr] ? salesByDate[monthStr].sales : 0,
+                    profit: salesByDate[monthStr] ? salesByDate[monthStr].profit : 0
+                });
+            }
+            
+            // Update global data
+            salesData.daily = dailyData;
+            salesData.weekly = weeklyData;
+            salesData.monthly = monthlyData;
+        }
+
+        // Update channel data for charts
+        function updateChannelData() {
+            // Reset channel data
+            channelData = {
+                naver: 0,
+                coupang: 0,
+                imweb: 0,
+                cafe24: 0
+            };
+            
+            // Calculate sales by platform
+            products.forEach(product => {
+                const sales = product.price * product.quantity;
+                channelData[product.platform] += sales;
+            });
+        }
+
+        // Update sales chart
+        function updateSalesChart(period = 'monthly', view = 'sales') {
+            if (!salesChart) return;
+            
+            const data = salesData[period];
+            if (!data || !data.length) return;
+            
+            // Determine labels and values based on period and view
+            const labels = data.map(item => item.display || formatDateByPeriod(item.date, period));
+            const values = data.map(item => item[view]);
+            
+            // Update chart data
+            salesChart.data.labels = labels;
+            salesChart.data.datasets[0].data = values;
+            salesChart.data.datasets[0].label = view === 'sales' ? '매출' : '순이익';
+            
+            // Update chart colors based on view
+            if (view === 'sales') {
+                salesChart.data.datasets[0].backgroundColor = 'rgba(66, 99, 235, 0.2)';
+                salesChart.data.datasets[0].borderColor = 'rgba(66, 99, 235, 1)';
+            } else {
+                salesChart.data.datasets[0].backgroundColor = 'rgba(43, 138, 62, 0.2)';
+                salesChart.data.datasets[0].borderColor = 'rgba(43, 138, 62, 1)';
+            }
+            
+            // Update chart
+            salesChart.update();
+        }
+
+        // Update channel chart
+        function updateChannelChart() {
+            if (!channelChart) return;
+
+            // Update chart data
+            channelChart.data.datasets[0].data = [
+                channelData.naver,
+                channelData.coupang,
+                channelData.imweb,
+                channelData.cafe24
+            ];
+
+            // 퍼센트 계산을 위한 전체 합계
+            const total = channelData.naver + channelData.coupang + channelData.imweb + channelData.cafe24;
+
+            // Chart.js 옵션에서 tooltip 콜백을 수정
+            channelChart.options.plugins.tooltip.callbacks.label = function(context) {
+                const label = context.label || '';
+                const value = context.raw;
+                const percent = total > 0 ? (value / total * 100).toFixed(1) : 0;
+                return `${label}: ${formatCurrency(value)}원 (${percent}%)`;
+            };
+
+            // Update chart
+            channelChart.update();
+        }
+
+        // Update product ranking in dashboard
+        function updateProductRanking() {
+            const productRanking = document.getElementById('product-ranking');
+            
+            // Get platform fees from settings
+            const settings = JSON.parse(localStorage.getItem('sellerKingSettings') || '{}');
+            const platformFees = settings.platforms || {
+                naver: { fee: 3.74 },
+                coupang: { fee: 10.0 },
+                imweb: { fee: 2.5 },
+                cafe24: { fee: 2.5 }
+            };
+            
+            // Create a consolidated product list (combine same products)
+            const consolidatedProducts = {};
+            
+            products.forEach(product => {
+                const key = `${product.productName}::${product.optionInfo}`;
+                
+                if (!consolidatedProducts[key]) {
+                    consolidatedProducts[key] = {
+                        name: product.productName,
+                        option: product.optionInfo,
+                        sales: 0,
+                        quantity: 0,
+                        profit: 0,
+                        margin: 0
+                    };
+                }
+                
+                const sales = product.price * product.quantity;
+                const cost = product.cost * product.quantity;
+                
+                // Calculate platform fee
+                const platformFee = platformFees[product.platform]?.fee || 0;
+                const feeAmount = (sales * platformFee) / 100;
+                
+                // Calculate profit including platform fee
+                const profit = sales - cost - feeAmount;
+                
+                consolidatedProducts[key].sales += sales;
+                consolidatedProducts[key].quantity += product.quantity;
+                consolidatedProducts[key].profit += profit;
+            });
+            
+            // Calculate margins
+            Object.values(consolidatedProducts).forEach(product => {
+                product.margin = product.sales > 0 ? (product.profit / product.sales) * 100 : 0;
+            });
+            
+            // Convert to array and sort by sales
+            const sortedProducts = Object.values(consolidatedProducts).sort((a, b) => b.sales - a.sales);
+            
+            // Generate HTML for top 5 products
+            let html = '';
+            
+            sortedProducts.slice(0, 5).forEach((product, index) => {
+                const marginClass = product.profit >= 0 ? 'profit-positive' : 'profit-negative';
+                
+                html += `
+                <div class="flex items-center py-2 border-b">
+                    <div class="w-6 text-gray-500">${index + 1}.</div>
+                    <div class="flex-1">
+                        <div class="font-medium truncate">${product.name}</div>
+                        <div class="text-xs text-gray-500 truncate">${product.option}</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-semibold">${formatCurrency(product.sales)}원</div>
+                        <div class="text-xs ${marginClass}">${product.margin.toFixed(1)}%</div>
+                    </div>
+                </div>
+                `;
+            });
+            
+            // If no products
+            if (sortedProducts.length === 0) {
+                html = `
+                <div class="text-center py-4 text-gray-500">
+                    상품 데이터가 없습니다.
+                </div>
+                `;
+            }
+            
+            productRanking.innerHTML = html;
+        }
+
+        // Helper function to get week number from a date
+        function getWeekNumber(d) {
+            const date = new Date(d);
+            date.setHours(0, 0, 0, 0);
+            date.setDate(date.getDate() + 4 - (date.getDay() || 7));
+            const yearStart = new Date(date.getFullYear(), 0, 1);
+            return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+        }
+
+        // Format date by period (daily, weekly, monthly)
+        function formatDateByPeriod(dateStr, period) {
+            switch (period) {
+                case 'daily':
+                    return dateStr.substring(5); // MM-DD
+                case 'weekly':
+                    return dateStr; // YYYY-WXX
+                case 'monthly':
+                    return dateStr.substring(5); // MM
+                default:
+                    return dateStr;
+            }
+        }
+
+        // Format currency with commas
+        function formatCurrency(amount) {
+            return Math.round(amount).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+
+        // Format currency short form (for axis labels)
+        function formatShortCurrency(amount) {
+            if (amount >= 1000000) {
+                return (amount / 1000000).toFixed(1) + '백만';
+            } else if (amount >= 1000) {
+                return (amount / 1000).toFixed(0) + '천';
+            }
+            return amount;
+        }
+
+        function excelDateToString(serial) {
+            if (!serial || isNaN(serial)) return '';
+            const utc_days = Math.floor(serial - 25569);
+            const utc_value = utc_days * 86400;
+            const date_info = new Date(utc_value * 1000);
+            date_info.setHours(date_info.getHours() + 9); // KST 보정
+            return date_info.toISOString().split('T')[0];
+        }
+
+        // 그룹 상세/수정 모달 추가
+        if (!document.getElementById('group-edit-modal')) {
+            const modalDiv = document.createElement('div');
+            modalDiv.id = 'group-edit-modal';
+            modalDiv.className = 'modal';
+            modalDiv.innerHTML = `
+                <div class="modal-content" style="max-width:700px;">
+                    <span class="close" id="close-group-edit-modal">&times;</span>
+                    <h2 class="text-xl font-semibold mb-4">상품 상세/수정</h2>
+                    <div id="group-edit-list"></div>
+                </div>
+            `;
+            document.body.appendChild(modalDiv);
+            document.getElementById('close-group-edit-modal').onclick = closeGroupEditModal;
+            window.addEventListener('click', function(event) {
+                if (event.target === modalDiv) closeGroupEditModal();
+            });
+        }
+        function openGroupEditModal(encodedProductName, encodedOptionInfo) {
+            const productName = decodeURIComponent(encodedProductName);
+            const optionInfo = decodeURIComponent(encodedOptionInfo);
+            const modal = document.getElementById('group-edit-modal');
+            const groupItems = products.filter(
+                p => p.productName === productName && p.optionInfo === optionInfo
+            );
+            let html = '';
+            if (groupItems.length === 0) {
+                html = '<div class="text-center py-4 text-gray-500">데이터가 없습니다.</div>';
+            } else {
+                html = `<table class="product-table mb-4">
+                    <thead>
+                        <tr>
+                            <th>플랫폼</th>
+                            <th>판매수량</th>
+                            <th>판매가</th>
+                            <th>매입원가</th>
+                            <th>주문일</th>
+                            <th>작업</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
+                groupItems.forEach(item => {
+                    let platformTag = '';
+                    switch (item.platform) {
+                        case 'naver': platformTag = '<span class="platform-tag naver-tag">네이버</span>'; break;
+                        case 'coupang': platformTag = '<span class="platform-tag coupang-tag">쿠팡</span>'; break;
+                        case 'imweb': platformTag = '<span class="platform-tag imweb-tag">아임웹</span>'; break;
+                        case 'cafe24': platformTag = '<span class="platform-tag cafe24-tag">카페24</span>'; break;
+                    }
+                    html += `<tr>
+                        <td>${platformTag}</td>
+                        <td>${item.quantity}개</td>
+                        <td>${formatCurrency(item.price)}원</td>
+                        <td>${formatCurrency(item.cost)}원</td>
+                        <td>${item.orderDate}</td>
+                        <td>
+                            <button onclick="openEditModal('${item.id}')" class="text-indigo-600 hover:text-indigo-900">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </td>
+                    </tr>`;
+                });
+                html += '</tbody></table>';
+            }
+            document.getElementById('group-edit-list').innerHTML = html;
+            modal.style.display = 'block';
+        }
+        function closeGroupEditModal() {
+            document.getElementById('group-edit-modal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
