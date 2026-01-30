@@ -3,8 +3,67 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ADHD 친화 투두리스트 ✨</title>
+    <title>오늘의 미션 - ADHD 친구</title>
     <style>
+        /* ============================================
+           CSS 변수 - 일관된 디자인 시스템
+           ============================================ */
+        :root {
+            /* 주 색상 */
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --primary-dark: #4f46e5;
+
+            /* 우선순위 색상 */
+            --urgent: #ef4444;
+            --important: #f59e0b;
+            --relaxed: #10b981;
+
+            /* 배경 */
+            --bg-gradient-start: #6366f1;
+            --bg-gradient-end: #8b5cf6;
+            --bg-card: #ffffff;
+
+            /* 텍스트 */
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --text-completed: #9ca3af;
+
+            /* 간격 */
+            --spacing-xs: 8px;
+            --spacing-sm: 12px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+
+            /* 폰트 */
+            --font-size-sm: 0.875rem;
+            --font-size-base: 1rem;
+            --font-size-lg: 1.125rem;
+            --font-size-xl: 1.5rem;
+            --font-size-2xl: 2rem;
+            --font-size-3xl: 3rem;
+
+            /* 효과 */
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+            --shadow-xl: 0 20px 25px rgba(0,0,0,0.15);
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --radius-full: 9999px;
+
+            --transition-fast: 0.15s ease-out;
+            --transition-base: 0.3s ease-out;
+            --transition-slow: 0.5s ease-out;
+        }
+
+        /* ============================================
+           리셋 및 기본 스타일
+           ============================================ */
         * {
             margin: 0;
             padding: 0;
@@ -12,298 +71,407 @@
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
             min-height: 100vh;
-            padding: 20px;
+            padding: var(--spacing-lg);
             display: flex;
             justify-content: center;
             align-items: flex-start;
+            color: var(--text-primary);
+            line-height: 1.6;
         }
 
+        /* ============================================
+           메인 컨테이너
+           ============================================ */
         .container {
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-xl);
             max-width: 600px;
             width: 100%;
-            padding: 30px;
-            margin-top: 20px;
+            padding: var(--spacing-xl);
+            margin-top: var(--spacing-lg);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ============================================
+           헤더
+           ============================================ */
+        .header {
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
         }
 
         h1 {
-            text-align: center;
-            color: #667eea;
-            margin-bottom: 10px;
-            font-size: 2em;
+            font-size: var(--font-size-2xl);
+            color: var(--primary);
+            margin-bottom: var(--spacing-xs);
+            font-weight: 800;
         }
 
         .subtitle {
-            text-align: center;
-            color: #888;
-            margin-bottom: 30px;
-            font-size: 0.9em;
+            color: var(--text-secondary);
+            font-size: var(--font-size-sm);
         }
 
+        /* ============================================
+           통계 카드
+           ============================================ */
         .stats {
-            display: flex;
-            justify-content: space-around;
-            margin-bottom: 20px;
-            gap: 10px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-lg);
         }
 
         .stat-card {
-            flex: 1;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
             color: white;
-            padding: 15px;
-            border-radius: 10px;
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
             text-align: center;
+            box-shadow: var(--shadow-md);
+            transition: transform var(--transition-fast);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
         }
 
         .stat-number {
-            font-size: 2em;
+            font-size: var(--font-size-2xl);
             font-weight: bold;
+            display: block;
+            margin-bottom: var(--spacing-xs);
         }
 
         .stat-label {
-            font-size: 0.8em;
-            opacity: 0.9;
+            font-size: var(--font-size-sm);
+            opacity: 0.95;
         }
 
+        /* ============================================
+           타이머 섹션
+           ============================================ */
         .timer-section {
-            background: #f8f9fa;
-            padding: 20px;
-            border-radius: 15px;
-            margin-bottom: 20px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--spacing-lg);
             text-align: center;
+            border: 2px solid #e2e8f0;
+        }
+
+        .timer-section h3 {
+            font-size: var(--font-size-lg);
+            margin-bottom: var(--spacing-md);
+            color: var(--text-primary);
         }
 
         .timer-display {
-            font-size: 3em;
+            font-size: var(--font-size-3xl);
             font-weight: bold;
-            color: #667eea;
-            margin: 10px 0;
+            color: var(--primary);
+            margin: var(--spacing-md) 0;
             font-variant-numeric: tabular-nums;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 0.05em;
+        }
+
+        .timer-mode {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-md);
         }
 
         .timer-controls {
             display: flex;
-            gap: 10px;
+            gap: var(--spacing-sm);
             justify-content: center;
             flex-wrap: wrap;
         }
 
         .timer-btn {
-            padding: 10px 20px;
+            padding: var(--spacing-sm) var(--spacing-lg);
             border: none;
-            border-radius: 25px;
-            font-size: 1em;
+            border-radius: var(--radius-full);
+            font-size: var(--font-size-base);
+            font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s;
-            font-weight: bold;
+            transition: all var(--transition-base);
+            min-width: 90px;
         }
 
         .timer-btn.start {
-            background: #4CAF50;
+            background: var(--relaxed);
             color: white;
         }
 
         .timer-btn.pause {
-            background: #ff9800;
+            background: var(--important);
             color: white;
         }
 
         .timer-btn.reset {
-            background: #f44336;
+            background: var(--urgent);
             color: white;
         }
 
         .timer-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            box-shadow: var(--shadow-md);
         }
 
+        .timer-btn:active {
+            transform: translateY(0) scale(0.95);
+        }
+
+        /* ============================================
+           입력 섹션
+           ============================================ */
         .input-section {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .input-row {
             display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-sm);
         }
 
-        #todoInput {
+        #taskInput {
             flex: 1;
-            padding: 15px;
-            border: 2px solid #e0e0e0;
-            border-radius: 10px;
-            font-size: 1em;
-            transition: border-color 0.3s;
+            padding: var(--spacing-md);
+            border: 2px solid #e5e7eb;
+            border-radius: var(--radius-md);
+            font-size: var(--font-size-base);
+            transition: border-color var(--transition-base);
+            font-family: inherit;
         }
 
-        #todoInput:focus {
+        #taskInput:focus {
             outline: none;
-            border-color: #667eea;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
         }
 
-        .priority-select {
-            padding: 15px;
-            border: 2px solid #e0e0e0;
-            border-radius: 10px;
-            font-size: 1em;
-            cursor: pointer;
+        .priority-buttons {
+            display: flex;
+            gap: var(--spacing-sm);
+            justify-content: center;
+        }
+
+        .priority-btn {
+            flex: 1;
+            padding: var(--spacing-sm);
+            border: 2px solid #e5e7eb;
             background: white;
+            border-radius: var(--radius-md);
+            font-size: var(--font-size-lg);
+            cursor: pointer;
+            transition: all var(--transition-base);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-xs);
+        }
+
+        .priority-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .priority-btn.active {
+            border-width: 3px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .priority-btn.urgent.active {
+            border-color: var(--urgent);
+            background: #fef2f2;
+        }
+
+        .priority-btn.important.active {
+            border-color: var(--important);
+            background: #fffbeb;
+        }
+
+        .priority-btn.relaxed.active {
+            border-color: var(--relaxed);
+            background: #f0fdf4;
         }
 
         #addBtn {
-            padding: 15px 30px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            width: 100%;
+            padding: var(--spacing-md);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
             color: white;
             border: none;
-            border-radius: 10px;
-            font-size: 1em;
-            font-weight: bold;
+            border-radius: var(--radius-md);
+            font-size: var(--font-size-lg);
+            font-weight: 700;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all var(--transition-base);
+            box-shadow: var(--shadow-md);
         }
 
         #addBtn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            box-shadow: var(--shadow-lg);
         }
 
-        .filter-buttons {
+        #addBtn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* ============================================
+           작업 리스트
+           ============================================ */
+        .tasks-header {
             display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
         }
 
-        .filter-btn {
-            padding: 8px 16px;
-            border: 2px solid #667eea;
-            background: white;
-            color: #667eea;
-            border-radius: 20px;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-size: 0.9em;
-            font-weight: bold;
+        .tasks-header h2 {
+            font-size: var(--font-size-xl);
+            color: var(--text-primary);
         }
 
-        .filter-btn.active {
-            background: #667eea;
-            color: white;
+        .task-count {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+            font-weight: 600;
         }
 
-        .filter-btn:hover {
-            transform: translateY(-2px);
-        }
-
-        #todoList {
+        #taskList {
             list-style: none;
         }
 
-        .todo-item {
+        .task-item {
             background: white;
-            border: 2px solid #e0e0e0;
-            padding: 15px;
-            margin-bottom: 10px;
-            border-radius: 10px;
+            border: 2px solid #e5e7eb;
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-sm);
+            border-radius: var(--radius-md);
             display: flex;
             align-items: center;
-            gap: 15px;
-            transition: all 0.3s;
-            cursor: move;
+            gap: var(--spacing-md);
+            transition: all var(--transition-base);
         }
 
-        .todo-item:hover {
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        .task-item:hover {
+            box-shadow: var(--shadow-md);
             transform: translateY(-2px);
         }
 
-        .todo-item.dragging {
-            opacity: 0.5;
-        }
-
-        .todo-item.priority-high {
-            border-left: 5px solid #f44336;
-        }
-
-        .todo-item.priority-medium {
-            border-left: 5px solid #ff9800;
-        }
-
-        .todo-item.priority-low {
-            border-left: 5px solid #4CAF50;
-        }
-
-        .todo-item.completed {
+        .task-item.completed {
             opacity: 0.6;
-            background: #f5f5f5;
+            background: #f9fafb;
         }
 
-        .todo-item.completed .todo-text {
+        .task-item.completed .task-text {
             text-decoration: line-through;
+            color: var(--text-completed);
         }
 
-        .checkbox-wrapper {
-            position: relative;
+        .task-item.urgent {
+            border-left: 5px solid var(--urgent);
         }
 
-        .todo-checkbox {
+        .task-item.important {
+            border-left: 5px solid var(--important);
+        }
+
+        .task-item.relaxed {
+            border-left: 5px solid var(--relaxed);
+        }
+
+        .task-checkbox {
             width: 24px;
             height: 24px;
             cursor: pointer;
-            accent-color: #667eea;
+            accent-color: var(--primary);
+            flex-shrink: 0;
         }
 
-        .todo-text {
+        .task-text {
             flex: 1;
-            font-size: 1.1em;
+            font-size: var(--font-size-lg);
             word-break: break-word;
         }
 
-        .priority-badge {
-            padding: 5px 10px;
-            border-radius: 15px;
-            font-size: 0.8em;
-            font-weight: bold;
-            color: white;
+        .task-priority {
+            font-size: var(--font-size-xl);
+            flex-shrink: 0;
         }
 
-        .priority-badge.high {
-            background: #f44336;
-        }
-
-        .priority-badge.medium {
-            background: #ff9800;
-        }
-
-        .priority-badge.low {
-            background: #4CAF50;
-        }
-
-        .delete-btn {
-            padding: 8px 15px;
-            background: #f44336;
+        .task-delete {
+            padding: var(--spacing-xs) var(--spacing-md);
+            background: var(--urgent);
             color: white;
             border: none;
-            border-radius: 8px;
+            border-radius: var(--radius-sm);
+            font-size: var(--font-size-sm);
+            font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s;
-            font-weight: bold;
+            transition: all var(--transition-base);
+            flex-shrink: 0;
         }
 
-        .delete-btn:hover {
-            background: #d32f2f;
+        .task-delete:hover {
+            background: #dc2626;
             transform: scale(1.05);
         }
 
+        /* ============================================
+           빈 상태
+           ============================================ */
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-xl) var(--spacing-lg);
+            color: var(--text-secondary);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .empty-title {
+            font-size: var(--font-size-xl);
+            font-weight: 600;
+            margin-bottom: var(--spacing-xs);
+            color: var(--text-primary);
+        }
+
+        .empty-text {
+            font-size: var(--font-size-base);
+        }
+
+        /* ============================================
+           축하 애니메이션
+           ============================================ */
         .celebration {
             position: fixed;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            font-size: 5em;
+            font-size: 5rem;
             animation: celebrate 1s ease-out;
             pointer-events: none;
             z-index: 1000;
@@ -315,7 +483,7 @@
                 opacity: 0;
             }
             50% {
-                transform: translate(-50%, -50%) scale(1.2) rotate(180deg);
+                transform: translate(-50%, -50%) scale(1.3) rotate(180deg);
                 opacity: 1;
             }
             100% {
@@ -324,80 +492,113 @@
             }
         }
 
+        /* ============================================
+           색종이
+           ============================================ */
         .confetti {
             position: fixed;
             width: 10px;
             height: 10px;
-            background: #f44336;
-            position: absolute;
-            animation: confetti-fall 3s ease-out forwards;
             pointer-events: none;
             z-index: 1000;
+            animation: confetti-fall 3s ease-out forwards;
         }
 
         @keyframes confetti-fall {
             to {
-                transform: translateY(100vh) rotate(360deg);
+                transform: translateY(100vh) rotate(720deg);
                 opacity: 0;
             }
         }
 
-        .empty-state {
-            text-align: center;
-            padding: 40px;
-            color: #888;
-        }
+        /* ============================================
+           반응형 (모바일)
+           ============================================ */
+        @media (max-width: 768px) {
+            body {
+                padding: var(--spacing-sm);
+            }
 
-        .empty-state-icon {
-            font-size: 4em;
-            margin-bottom: 10px;
-        }
-
-        @media (max-width: 600px) {
             .container {
-                padding: 20px;
+                padding: var(--spacing-lg);
+                margin-top: var(--spacing-sm);
             }
 
             h1 {
-                font-size: 1.5em;
-            }
-
-            .timer-display {
-                font-size: 2em;
-            }
-
-            .input-section {
-                flex-direction: column;
+                font-size: var(--font-size-xl);
             }
 
             .stats {
+                grid-template-columns: 1fr;
+                gap: var(--spacing-xs);
+            }
+
+            .stat-card {
+                padding: var(--spacing-sm);
+            }
+
+            .stat-number {
+                font-size: var(--font-size-xl);
+            }
+
+            .timer-display {
+                font-size: var(--font-size-2xl);
+            }
+
+            .input-row {
                 flex-direction: column;
+            }
+
+            .priority-buttons {
+                width: 100%;
+            }
+
+            .timer-controls {
+                flex-direction: column;
+            }
+
+            .timer-btn {
+                width: 100%;
+            }
+
+            .task-item {
+                padding: var(--spacing-sm);
+            }
+
+            .task-text {
+                font-size: var(--font-size-base);
             }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>✨ ADHD 투두리스트 ✨</h1>
-        <p class="subtitle">작은 성취도 큰 성공입니다!</p>
+        <!-- 헤더 -->
+        <div class="header">
+            <h1>✨ 오늘의 미션 ✨</h1>
+            <p class="subtitle">작은 성취도 큰 성공입니다! (최대 5개까지)</p>
+        </div>
 
+        <!-- 통계 -->
         <div class="stats">
             <div class="stat-card">
-                <div class="stat-number" id="totalTasks">0</div>
-                <div class="stat-label">전체 할일</div>
+                <span class="stat-number" id="completedCount">0</span>
+                <span class="stat-label">완료</span>
             </div>
             <div class="stat-card">
-                <div class="stat-number" id="completedTasks">0</div>
-                <div class="stat-label">완료</div>
+                <span class="stat-number" id="remainingCount">5</span>
+                <span class="stat-label">남은 슬롯</span>
             </div>
             <div class="stat-card">
-                <div class="stat-number" id="streakCount">0</div>
-                <div class="stat-label">🔥 연속</div>
+                <span class="stat-number" id="streakCount">0🔥</span>
+                <span class="stat-label">연속</span>
             </div>
         </div>
 
+        <!-- 타이머 -->
         <div class="timer-section">
-            <h3>⏱️ 집중 타이머</h3>
+            <h3>⏱️ 집중 타이머 (포모도로)</h3>
+            <div class="timer-mode" id="timerMode">집중 시간</div>
             <div class="timer-display" id="timerDisplay">25:00</div>
             <div class="timer-controls">
                 <button class="timer-btn start" onclick="startTimer()">시작</button>
@@ -406,237 +607,353 @@
             </div>
         </div>
 
+        <!-- 입력 섹션 -->
         <div class="input-section">
-            <input type="text" id="todoInput" placeholder="할 일을 입력하세요..." onkeypress="handleKeyPress(event)">
-            <select class="priority-select" id="prioritySelect">
-                <option value="low">낮음 🟢</option>
-                <option value="medium" selected>보통 🟠</option>
-                <option value="high">긴급 🔴</option>
-            </select>
-            <button id="addBtn" onclick="addTodo()">추가</button>
+            <div class="input-row">
+                <input
+                    type="text"
+                    id="taskInput"
+                    placeholder="오늘 할 일을 입력하세요..."
+                    maxlength="100"
+                    onkeypress="handleKeyPress(event)"
+                    aria-label="새 작업 입력">
+            </div>
+            <div class="priority-buttons" role="group" aria-label="우선순위 선택">
+                <button class="priority-btn urgent" onclick="selectPriority('urgent')" aria-label="긴급">
+                    <span>🔴</span>
+                    <span style="font-size: 0.9rem;">긴급</span>
+                </button>
+                <button class="priority-btn important active" onclick="selectPriority('important')" aria-label="중요">
+                    <span>🟡</span>
+                    <span style="font-size: 0.9rem;">중요</span>
+                </button>
+                <button class="priority-btn relaxed" onclick="selectPriority('relaxed')" aria-label="여유">
+                    <span>🟢</span>
+                    <span style="font-size: 0.9rem;">여유</span>
+                </button>
+            </div>
+            <button id="addBtn" onclick="addTask()" aria-label="작업 추가">
+                ➕ 추가하기
+            </button>
         </div>
 
-        <div class="filter-buttons">
-            <button class="filter-btn active" onclick="filterTodos('all')">전체</button>
-            <button class="filter-btn" onclick="filterTodos('active')">진행중</button>
-            <button class="filter-btn" onclick="filterTodos('completed')">완료</button>
-            <button class="filter-btn" onclick="filterTodos('high')">긴급 🔴</button>
+        <!-- 작업 리스트 -->
+        <div class="tasks-header">
+            <h2>📝 할 일</h2>
+            <span class="task-count" id="taskCount">0/5</span>
         </div>
-
-        <ul id="todoList"></ul>
+        <ul id="taskList" role="list" aria-label="작업 목록"></ul>
     </div>
 
     <script>
-        let todos = JSON.parse(localStorage.getItem('adhd-todos')) || [];
-        let currentFilter = 'all';
+        // ============================================
+        // 전역 변수
+        // ============================================
+        let tasks = [];
+        let selectedPriority = 'important';
         let timerInterval = null;
-        let timeLeft = 25 * 60; // 25 minutes in seconds
+        let timeLeft = 25 * 60; // 25분 (초 단위)
         let isTimerRunning = false;
-        let streak = parseInt(localStorage.getItem('adhd-streak')) || 0;
+        let isBreak = false;
+        let streak = 0;
 
-        function updateStats() {
-            const total = todos.length;
-            const completed = todos.filter(t => t.completed).length;
-            document.getElementById('totalTasks').textContent = total;
-            document.getElementById('completedTasks').textContent = completed;
-            document.getElementById('streakCount').textContent = streak;
-        }
+        const MAX_TASKS = 5;
+        const WORK_TIME = 25 * 60;
+        const BREAK_TIME = 5 * 60;
 
-        function saveTodos() {
-            localStorage.setItem('adhd-todos', JSON.stringify(todos));
+        const STORAGE_KEYS = {
+            tasks: 'adhd-todo-tasks-v2',
+            streak: 'adhd-todo-streak-v2',
+            lastDate: 'adhd-todo-last-date-v2'
+        };
+
+        const PRIORITY_EMOJIS = {
+            urgent: '🔴',
+            important: '🟡',
+            relaxed: '🟢'
+        };
+
+        // ============================================
+        // 초기화
+        // ============================================
+        function init() {
+            loadData();
+            checkNewDay();
+            renderTasks();
             updateStats();
+            updateTimerDisplay();
         }
 
-        function addTodo() {
-            const input = document.getElementById('todoInput');
-            const priority = document.getElementById('prioritySelect').value;
+        // ============================================
+        // 데이터 저장/로드
+        // ============================================
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.tasks, JSON.stringify(tasks));
+                localStorage.setItem(STORAGE_KEYS.streak, streak.toString());
+                localStorage.setItem(STORAGE_KEYS.lastDate, new Date().toDateString());
+            } catch (e) {
+                console.warn('저장 실패:', e);
+            }
+        }
+
+        function loadData() {
+            try {
+                const savedTasks = localStorage.getItem(STORAGE_KEYS.tasks);
+                const savedStreak = localStorage.getItem(STORAGE_KEYS.streak);
+
+                if (savedTasks) {
+                    tasks = JSON.parse(savedTasks);
+                }
+
+                if (savedStreak) {
+                    streak = parseInt(savedStreak) || 0;
+                }
+            } catch (e) {
+                console.warn('로드 실패:', e);
+                tasks = [];
+                streak = 0;
+            }
+        }
+
+        function checkNewDay() {
+            const lastDate = localStorage.getItem(STORAGE_KEYS.lastDate);
+            const today = new Date().toDateString();
+
+            if (lastDate !== today) {
+                // 새로운 날 - 작업 리셋
+                const hadCompletedTasks = tasks.some(t => t.completed);
+
+                if (!hadCompletedTasks && tasks.length > 0) {
+                    // 전날 아무것도 완료 못했으면 연속 기록 리셋
+                    streak = 0;
+                }
+
+                tasks = [];
+                saveData();
+            }
+        }
+
+        // ============================================
+        // 우선순위 선택
+        // ============================================
+        function selectPriority(priority) {
+            selectedPriority = priority;
+
+            document.querySelectorAll('.priority-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            document.querySelector(`.priority-btn.${priority}`).classList.add('active');
+        }
+
+        // ============================================
+        // 작업 추가
+        // ============================================
+        function addTask() {
+            const input = document.getElementById('taskInput');
             const text = input.value.trim();
 
-            if (text === '') {
+            if (!text) {
                 input.focus();
                 return;
             }
 
-            const todo = {
+            if (tasks.length >= MAX_TASKS) {
+                alert('오늘은 5개까지만! 내일을 위해 아껴두세요 😊\n\n작은 목표에 집중하는 것이 ADHD 친화적입니다.');
+                return;
+            }
+
+            const task = {
                 id: Date.now(),
                 text: text,
+                priority: selectedPriority,
                 completed: false,
-                priority: priority,
-                createdAt: new Date().toISOString()
+                createdAt: new Date().toISOString(),
+                completedAt: null
             };
 
-            todos.unshift(todo);
+            tasks.unshift(task);
             input.value = '';
-            saveTodos();
-            renderTodos();
+
+            saveData();
+            renderTasks();
+            updateStats();
+
             input.focus();
         }
 
         function handleKeyPress(event) {
             if (event.key === 'Enter') {
-                addTodo();
+                addTask();
             }
         }
 
-        function toggleTodo(id) {
-            const todo = todos.find(t => t.id === id);
-            if (todo) {
-                todo.completed = !todo.completed;
+        // ============================================
+        // 작업 완료/삭제
+        // ============================================
+        function toggleTask(id) {
+            const task = tasks.find(t => t.id === id);
 
-                if (todo.completed) {
-                    celebrate();
+            if (!task) return;
+
+            task.completed = !task.completed;
+
+            if (task.completed) {
+                task.completedAt = new Date().toISOString();
+                celebrate();
+
+                // 첫 완료 시에만 연속 증가
+                const firstCompletion = tasks.filter(t => t.completed).length === 1;
+                if (firstCompletion) {
                     streak++;
-                    localStorage.setItem('adhd-streak', streak);
-                } else {
-                    streak = Math.max(0, streak - 1);
-                    localStorage.setItem('adhd-streak', streak);
                 }
+            } else {
+                task.completedAt = null;
 
-                saveTodos();
-                renderTodos();
+                // 모든 작업이 미완료면 연속 감소
+                const noCompletedTasks = !tasks.some(t => t.completed);
+                if (noCompletedTasks && streak > 0) {
+                    streak--;
+                }
             }
+
+            saveData();
+            renderTasks();
+            updateStats();
         }
 
-        function deleteTodo(id) {
-            todos = todos.filter(t => t.id !== id);
-            saveTodos();
-            renderTodos();
+        function deleteTask(id) {
+            const task = tasks.find(t => t.id === id);
+            const wasCompleted = task && task.completed;
+
+            tasks = tasks.filter(t => t.id !== id);
+
+            // 완료된 작업 삭제 후 완료 작업이 없으면 연속 감소
+            if (wasCompleted && !tasks.some(t => t.completed) && streak > 0) {
+                streak--;
+            }
+
+            saveData();
+            renderTasks();
+            updateStats();
         }
 
+        // ============================================
+        // 렌더링
+        // ============================================
+        function renderTasks() {
+            const taskList = document.getElementById('taskList');
+
+            if (tasks.length === 0) {
+                taskList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📝</div>
+                        <div class="empty-title">아직 오늘의 미션이 없어요!</div>
+                        <div class="empty-text">위에서 할 일을 추가해보세요 ✨</div>
+                    </div>
+                `;
+                return;
+            }
+
+            taskList.innerHTML = tasks.map(task => `
+                <li class="task-item ${task.priority} ${task.completed ? 'completed' : ''}"
+                    role="listitem">
+                    <input
+                        type="checkbox"
+                        class="task-checkbox"
+                        ${task.completed ? 'checked' : ''}
+                        onchange="toggleTask(${task.id})"
+                        aria-label="작업 완료 체크">
+                    <span class="task-text">${escapeHtml(task.text)}</span>
+                    <span class="task-priority" aria-label="${task.priority}">
+                        ${PRIORITY_EMOJIS[task.priority]}
+                    </span>
+                    <button
+                        class="task-delete"
+                        onclick="deleteTask(${task.id})"
+                        aria-label="작업 삭제">
+                        삭제
+                    </button>
+                </li>
+            `).join('');
+        }
+
+        function updateStats() {
+            const completed = tasks.filter(t => t.completed).length;
+            const remaining = MAX_TASKS - tasks.length;
+
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('remainingCount').textContent = remaining;
+            document.getElementById('streakCount').textContent = `${streak}🔥`;
+            document.getElementById('taskCount').textContent = `${tasks.length}/${MAX_TASKS}`;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ============================================
+        // 축하 효과
+        // ============================================
         function celebrate() {
-            const emojis = ['🎉', '✨', '🌟', '🎊', '🏆', '💫', '⭐', '🎈'];
+            // 축하 이모지
+            const emojis = ['🎉', '✨', '⭐', '🎊', '🏆', '💫', '🌟', '🎈', '🎁'];
             const emoji = emojis[Math.floor(Math.random() * emojis.length)];
 
             const celebration = document.createElement('div');
             celebration.className = 'celebration';
             celebration.textContent = emoji;
+            celebration.setAttribute('aria-hidden', 'true');
             document.body.appendChild(celebration);
 
             setTimeout(() => celebration.remove(), 1000);
 
-            // Create confetti
+            // 색종이 20개
             for (let i = 0; i < 20; i++) {
                 createConfetti();
             }
         }
 
         function createConfetti() {
+            const colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
+
             const confetti = document.createElement('div');
             confetti.className = 'confetti';
-            const colors = ['#f44336', '#ff9800', '#4CAF50', '#2196F3', '#9C27B0', '#FFEB3B'];
             confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
             confetti.style.left = Math.random() * 100 + 'vw';
             confetti.style.top = '-10px';
             confetti.style.animationDelay = Math.random() * 0.5 + 's';
+            confetti.setAttribute('aria-hidden', 'true');
+
             document.body.appendChild(confetti);
 
             setTimeout(() => confetti.remove(), 3000);
         }
 
-        function filterTodos(filter) {
-            currentFilter = filter;
-            document.querySelectorAll('.filter-btn').forEach(btn => {
-                btn.classList.remove('active');
-            });
-            event.target.classList.add('active');
-            renderTodos();
-        }
-
-        function renderTodos() {
-            const todoList = document.getElementById('todoList');
-            let filteredTodos = todos;
-
-            if (currentFilter === 'active') {
-                filteredTodos = todos.filter(t => !t.completed);
-            } else if (currentFilter === 'completed') {
-                filteredTodos = todos.filter(t => t.completed);
-            } else if (currentFilter === 'high') {
-                filteredTodos = todos.filter(t => t.priority === 'high');
-            }
-
-            if (filteredTodos.length === 0) {
-                todoList.innerHTML = `
-                    <div class="empty-state">
-                        <div class="empty-state-icon">📝</div>
-                        <div>할 일이 없습니다!</div>
-                    </div>
-                `;
-                return;
-            }
-
-            todoList.innerHTML = filteredTodos.map(todo => `
-                <li class="todo-item priority-${todo.priority} ${todo.completed ? 'completed' : ''}"
-                    draggable="true"
-                    data-id="${todo.id}"
-                    ondragstart="handleDragStart(event)"
-                    ondragover="handleDragOver(event)"
-                    ondrop="handleDrop(event)"
-                    ondragend="handleDragEnd(event)">
-                    <input type="checkbox"
-                           class="todo-checkbox"
-                           ${todo.completed ? 'checked' : ''}
-                           onchange="toggleTodo(${todo.id})">
-                    <span class="todo-text">${todo.text}</span>
-                    <span class="priority-badge ${todo.priority}">
-                        ${todo.priority === 'high' ? '🔴' : todo.priority === 'medium' ? '🟠' : '🟢'}
-                    </span>
-                    <button class="delete-btn" onclick="deleteTodo(${todo.id})">삭제</button>
-                </li>
-            `).join('');
-        }
-
-        // Drag and Drop
-        let draggedItem = null;
-
-        function handleDragStart(e) {
-            draggedItem = e.target;
-            e.target.classList.add('dragging');
-        }
-
-        function handleDragOver(e) {
-            e.preventDefault();
-        }
-
-        function handleDrop(e) {
-            e.preventDefault();
-            if (e.target.classList.contains('todo-item') && e.target !== draggedItem) {
-                const draggedId = parseInt(draggedItem.dataset.id);
-                const targetId = parseInt(e.target.dataset.id);
-
-                const draggedIndex = todos.findIndex(t => t.id === draggedId);
-                const targetIndex = todos.findIndex(t => t.id === targetId);
-
-                const [removed] = todos.splice(draggedIndex, 1);
-                todos.splice(targetIndex, 0, removed);
-
-                saveTodos();
-                renderTodos();
-            }
-        }
-
-        function handleDragEnd(e) {
-            e.target.classList.remove('dragging');
-        }
-
-        // Timer functions
+        // ============================================
+        // 타이머
+        // ============================================
         function startTimer() {
-            if (!isTimerRunning) {
-                isTimerRunning = true;
-                timerInterval = setInterval(() => {
-                    timeLeft--;
-                    updateTimerDisplay();
+            if (isTimerRunning) return;
 
-                    if (timeLeft <= 0) {
-                        pauseTimer();
-                        alert('시간이 끝났습니다! 잠깐 쉬어가세요 😊');
-                        resetTimer();
-                    }
-                }, 1000);
-            }
+            isTimerRunning = true;
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+
+                if (timeLeft <= 0) {
+                    onTimerComplete();
+                }
+            }, 1000);
         }
 
         function pauseTimer() {
             isTimerRunning = false;
+
             if (timerInterval) {
                 clearInterval(timerInterval);
                 timerInterval = null;
@@ -645,20 +962,45 @@
 
         function resetTimer() {
             pauseTimer();
-            timeLeft = 25 * 60;
+            isBreak = false;
+            timeLeft = WORK_TIME;
+            updateTimerDisplay();
+            document.getElementById('timerMode').textContent = '집중 시간';
+        }
+
+        function onTimerComplete() {
+            pauseTimer();
+
+            if (isBreak) {
+                // 휴식 끝
+                alert('휴식 끝! 다시 집중할 준비 되셨나요? 💪');
+                isBreak = false;
+                timeLeft = WORK_TIME;
+                document.getElementById('timerMode').textContent = '집중 시간';
+            } else {
+                // 작업 시간 끝
+                alert('25분 완료! 5분 휴식하세요 🎉\n\n잠깐 쉬면서 스트레칭하거나 물 마시는 것도 좋아요!');
+                celebrate();
+                isBreak = true;
+                timeLeft = BREAK_TIME;
+                document.getElementById('timerMode').textContent = '휴식 시간';
+            }
+
             updateTimerDisplay();
         }
 
         function updateTimerDisplay() {
             const minutes = Math.floor(timeLeft / 60);
             const seconds = timeLeft % 60;
-            document.getElementById('timerDisplay').textContent =
-                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+            const display = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('timerDisplay').textContent = display;
         }
 
-        // Initialize
-        renderTodos();
-        updateStats();
+        // ============================================
+        // 페이지 로드 시 초기화
+        // ============================================
+        window.addEventListener('DOMContentLoaded', init);
     </script>
 </body>
 </html>
