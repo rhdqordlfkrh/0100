@@ -2,8 +2,25 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>오늘의 미션 - ADHD 친구</title>
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- iOS PWA 지원 -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="오늘의 미션">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <!-- 테마 색상 -->
+    <meta name="theme-color" content="#6366f1">
+    <meta name="msapplication-TileColor" content="#6366f1">
+
+    <!-- 설명 -->
+    <meta name="description" content="ADHD 친화적인 투두리스트. 하루 최대 5개 작업, 포모도로 타이머, 즉각적인 보상으로 생산성 향상.">
+
     <style>
         /* ============================================
            CSS 변수 - 일관된 디자인 시스템
@@ -1001,6 +1018,52 @@
         // 페이지 로드 시 초기화
         // ============================================
         window.addEventListener('DOMContentLoaded', init);
+
+        // ============================================
+        // PWA Service Worker 등록
+        // ============================================
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then((registration) => {
+                        console.log('Service Worker 등록 성공:', registration.scope);
+                    })
+                    .catch((error) => {
+                        console.log('Service Worker 등록 실패:', error);
+                    });
+            });
+        }
+
+        // ============================================
+        // iOS 설치 안내
+        // ============================================
+        function showInstallPrompt() {
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+
+            if (isIOS && !isStandalone) {
+                const hasSeenPrompt = localStorage.getItem('install-prompt-seen');
+
+                if (!hasSeenPrompt) {
+                    setTimeout(() => {
+                        const install = confirm(
+                            '📱 오늘의 미션을 홈 화면에 추가하시겠어요?\n\n' +
+                            '1. 아래 공유 버튼(□↑) 탭\n' +
+                            '2. "홈 화면에 추가" 선택\n' +
+                            '3. "추가" 탭\n\n' +
+                            '앱처럼 사용할 수 있습니다!'
+                        );
+
+                        if (install !== null) {
+                            localStorage.setItem('install-prompt-seen', 'true');
+                        }
+                    }, 3000);
+                }
+            }
+        }
+
+        // 설치 안내 표시 (3초 후)
+        window.addEventListener('load', showInstallPrompt);
     </script>
 </body>
 </html>
