@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>아이콘 다운로드 - 오늘의 미션</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        h1 {
+            color: #6366f1;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #6b7280;
+            margin-bottom: 30px;
+        }
+        .icons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        .icon-box {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid #e5e7eb;
+        }
+        canvas {
+            display: block;
+            margin: 10px auto;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        button {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: #4f46e5;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(99, 102, 241, 0.4);
+        }
+        .instructions {
+            background: #eff6ff;
+            border: 2px solid #3b82f6;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+            text-align: left;
+        }
+        .instructions h3 {
+            color: #1e40af;
+            margin-top: 0;
+        }
+        .instructions ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .instructions li {
+            margin: 8px 0;
+            color: #1e3a8a;
+        }
+        .success {
+            background: #dcfce7;
+            border: 2px solid #16a34a;
+            color: #15803d;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✨ 오늘의 미션 - 아이콘 다운로드</h1>
+        <p class="subtitle">PWA 앱 아이콘을 다운로드하세요</p>
+
+        <div class="icons">
+            <div class="icon-box">
+                <h3>192 x 192</h3>
+                <canvas id="canvas192" width="192" height="192"></canvas>
+                <button onclick="downloadIcon(192)">📥 다운로드</button>
+            </div>
+
+            <div class="icon-box">
+                <h3>512 x 512</h3>
+                <canvas id="canvas512" width="512" height="512"></canvas>
+                <button onclick="downloadIcon(512)">📥 다운로드</button>
+            </div>
+        </div>
+
+        <div id="success" class="success">
+            ✅ 다운로드 완료! 파일을 프로젝트 폴더에 저장하세요.
+        </div>
+
+        <div class="instructions">
+            <h3>📋 다음 단계</h3>
+            <ol>
+                <li><strong>두 아이콘 모두 다운로드</strong>
+                    <ul>
+                        <li>icon-192.png</li>
+                        <li>icon-512.png</li>
+                    </ul>
+                </li>
+                <li><strong>프로젝트 폴더에 저장</strong>
+                    <pre style="background: #1f2937; color: #fff; padding: 10px; border-radius: 5px; margin: 10px 0;">/home/user/0100/
+├── adhd-todo.html
+├── manifest.json
+├── service-worker.js
+├── icon-192.png  ← 여기
+└── icon-512.png  ← 여기</pre>
+                </li>
+                <li><strong>Git에 커밋 & 푸시</strong>
+                    <pre style="background: #1f2937; color: #10b981; padding: 10px; border-radius: 5px; margin: 10px 0;">git add icon-192.png icon-512.png
+git commit -m "Add PWA app icons"
+git push</pre>
+                </li>
+                <li><strong>GitHub Pages에서 확인</strong>
+                    <ul>
+                        <li>https://rhdqordlfkrh.github.io/0100/adhd-todo.html</li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        function drawIcon(canvas) {
+            const ctx = canvas.getContext('2d');
+            const size = canvas.width;
+
+            // 배경 그라디언트
+            const gradient = ctx.createLinearGradient(0, 0, size, size);
+            gradient.addColorStop(0, '#6366f1');
+            gradient.addColorStop(1, '#8b5cf6');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, size, size);
+
+            // 둥근 모서리 효과
+            ctx.globalCompositeOperation = 'destination-in';
+            ctx.beginPath();
+            ctx.roundRect(0, 0, size, size, size * 0.15);
+            ctx.fill();
+            ctx.globalCompositeOperation = 'source-over';
+
+            // 체크마크
+            const checkWidth = size * 0.08;
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = checkWidth;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            ctx.beginPath();
+            ctx.moveTo(size * 0.25, size * 0.5);
+            ctx.lineTo(size * 0.45, size * 0.7);
+            ctx.lineTo(size * 0.75, size * 0.3);
+            ctx.stroke();
+
+            // 별 (상단 우측)
+            const starSize = size * 0.1;
+            const starX = size * 0.8;
+            const starY = size * 0.2;
+
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            for (let i = 0; i < 5; i++) {
+                const angle = (Math.PI * 2 * i) / 5 - Math.PI / 2;
+                const x = starX + Math.cos(angle) * starSize;
+                const y = starY + Math.sin(angle) * starSize;
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            ctx.closePath();
+            ctx.fill();
+
+            // 별 외곽선
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = size * 0.008;
+            ctx.stroke();
+        }
+
+        function downloadIcon(size) {
+            const canvas = document.getElementById(`canvas${size}`);
+            const dataURL = canvas.toDataURL('image/png');
+            const link = document.createElement('a');
+            link.download = `icon-${size}.png`;
+            link.href = dataURL;
+            link.click();
+
+            // 성공 메시지 표시
+            const successDiv = document.getElementById('success');
+            successDiv.style.display = 'block';
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        // 페이지 로드 시 아이콘 그리기
+        window.addEventListener('DOMContentLoaded', () => {
+            // roundRect polyfill for older browsers
+            if (!CanvasRenderingContext2D.prototype.roundRect) {
+                CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+                    if (w < 2 * r) r = w / 2;
+                    if (h < 2 * r) r = h / 2;
+                    this.beginPath();
+                    this.moveTo(x + r, y);
+                    this.arcTo(x + w, y, x + w, y + h, r);
+                    this.arcTo(x + w, y + h, x, y + h, r);
+                    this.arcTo(x, y + h, x, y, r);
+                    this.arcTo(x, y, x + w, y, r);
+                    this.closePath();
+                    return this;
+                };
+            }
+
+            drawIcon(document.getElementById('canvas192'));
+            drawIcon(document.getElementById('canvas512'));
+        });
+    </script>
+</body>
+</html>
